@@ -57,6 +57,12 @@ missionNamespace setVariable ["X5_TAI_mortarCooldown", (missionNamespace getVari
 missionNamespace setVariable ["X5_TAI_mortarRounds", (missionNamespace getVariable ["X5_TAI_mortarRounds", 3]) max 1 min 4];
 missionNamespace setVariable ["X5_TAI_vehicleUseCooldown", (missionNamespace getVariable ["X5_TAI_vehicleUseCooldown", 20]) max 5];
 missionNamespace setVariable ["X5_TAI_vehicleUseRadius", (missionNamespace getVariable ["X5_TAI_vehicleUseRadius", 60]) max 10];
+missionNamespace setVariable ["X5_TAI_useUAV", missionNamespace getVariable ["X5_TAI_useUAV", true]];
+missionNamespace setVariable ["X5_TAI_uavCooldown", (missionNamespace getVariable ["X5_TAI_uavCooldown", 45]) max 10];
+missionNamespace setVariable ["X5_TAI_uavSearchRadius", (missionNamespace getVariable ["X5_TAI_uavSearchRadius", 500]) max 50];
+missionNamespace setVariable ["X5_TAI_uavDetectionRange", (missionNamespace getVariable ["X5_TAI_uavDetectionRange", 800]) max 100];
+missionNamespace setVariable ["X5_TAI_uavScanDistance", (missionNamespace getVariable ["X5_TAI_uavScanDistance", 350]) max 100];
+missionNamespace setVariable ["X5_TAI_uavAltitude", (missionNamespace getVariable ["X5_TAI_uavAltitude", 120]) max 30];
 
 private _role = if (isServer) then {"SERVER"} else {"HEADLESS_CLIENT"};
 
