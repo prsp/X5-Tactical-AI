@@ -1,12 +1,12 @@
 /*
     X5 Tactical AI - Group Behavior Update
 
-    Phase 1:
-    Detect known enemy targets and apply a combat posture.
+    Phase 3:
+    Detect known enemy targets, react to nearby hostile gunfire, and apply a combat posture.
 
     Important:
     - No waypoint manipulation.
-    - No movement orders.
+    - Movement orders are limited to combat cover and gunfire investigation.
     - No target creation/reveal.
     - No forced attack order.
     - Existing mission/Zeus/EOS/DAC movement plans remain intact.
@@ -33,6 +33,8 @@ private _range = missionNamespace getVariable ["X5_TAI_behaviorDetectionRange", 
 private _lostTimeout = missionNamespace getVariable ["X5_TAI_behaviorLostTimeout", 15];
 private _debug = missionNamespace getVariable ["X5_TAI_debug", true];
 private _combatMode = missionNamespace getVariable ["X5_TAI_behaviorCombatMode", "YELLOW"];
+
+[_group] call X5_fnc_monitorGunfire;
 
 private _knownEnemies = _leader targets [true, _range];
 
@@ -110,6 +112,9 @@ if (!isNull _bestTarget) then
 }
 else
 {
+    // No concrete enemy target: investigate hostile gunfire that was heard nearby.
+    if ([_group] call X5_fnc_investigateGunfire) exitWith {true};
+
     private _lastEnemy = _group getVariable ["X5_lastKnownEnemy", objNull];
     private _lastEnemyTime = _group getVariable ["X5_lastKnownEnemyTime", -1];
 
