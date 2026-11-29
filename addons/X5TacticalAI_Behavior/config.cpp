@@ -35,6 +35,7 @@ class CfgFunctions
             class investigateGunfire {};
             class mortarSupport {};
             class vehicleSupport {};
+            class uavSupport {};
         };
     };
 };
