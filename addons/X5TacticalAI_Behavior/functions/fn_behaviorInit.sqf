@@ -1,19 +1,22 @@
 /*
     X5 Tactical AI - Behavior Initialization
 
-    Phase 1 behavior:
+    Phase 2 behavior:
     - Monitor groups already registered by X5 AI Core.
     - Detect known enemy targets.
     - Move registered groups into a combat posture when a real threat is known.
+    - Run conservative combat movement toward nearby cover when the group is exposed.
+    - Run tactical item usage when conditions permit.
     - Restore the group's previous combat settings after the threat is lost.
 
     Deliberately does NOT:
     - spawn AI
     - delete AI
     - clear waypoints
-    - issue movement orders
-    - alter formation
+    - replace mission waypoints
+    - alter formation directly
     - perform flanking or building clearing yet
+    - teleport units
 
     Locality:
     - Runs on Dedicated Server / Player Server
@@ -62,7 +65,7 @@ if (missionNamespace getVariable ["X5_TAI_debug", true]) then
         missionNamespace getVariable ["X5_TAI_behaviorInterval", 1],
         missionNamespace getVariable ["X5_TAI_behaviorCombatMode", "YELLOW"]
     ];
-    diag_log "[X5 TAI Behavior] Threat detection + combat posture only";
+    diag_log "[X5 TAI Behavior] Threat detection + combat movement + tactical items";
     diag_log "[X5 TAI Behavior] Locality: Server + Headless Client";
     diag_log "[X5 TAI Behavior] ========================================";
 };
