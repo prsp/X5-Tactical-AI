@@ -29,6 +29,8 @@ class CfgFunctions
             class logisticsLoop {};
             class updateLogistics {};
             class tacticalItems {};
+            class findCover {};
+            class combatMovement {};
         };
     };
 };
