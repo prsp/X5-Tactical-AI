@@ -173,7 +173,7 @@ private _aliveUnits = units _group select {alive _x};
                 private _item = _x;
 
                 if (
-                    {_item in _medicalItems} &&
+                    _item in _medicalItems &&
                     {_ai canAdd _item}
                 ) then
                 {
