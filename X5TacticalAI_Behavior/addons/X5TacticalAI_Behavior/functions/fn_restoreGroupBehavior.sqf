@@ -1,10 +1,13 @@
 /*
     X5 Tactical AI - Restore the group's pre-X5 combat posture.
+
+    Locality:
+    This function must execute on the machine that currently owns the group.
 */
 
 params ["_group"];
 
-if (!isServer) exitWith {false};
+if (!isServer && {hasInterface}) exitWith {false};
 if (isNull _group) exitWith {false};
 if (!local _group) exitWith {false};
 
@@ -39,7 +42,8 @@ if (
 if (missionNamespace getVariable ["X5_TAI_debug", true]) then
 {
     diag_log format [
-        "[X5 TAI Behavior] RESTORE | %1 | previous combatMode=%2 | previous combatBehaviour=%3",
+        "[X5 TAI Behavior] RESTORE | role=%1 | %2 | previous combatMode=%3 | previous combatBehaviour=%4",
+        if (isServer) then {"SERVER"} else {"HEADLESS_CLIENT"},
         groupId _group,
         _prevCombatMode,
         _prevCombatBehaviour
