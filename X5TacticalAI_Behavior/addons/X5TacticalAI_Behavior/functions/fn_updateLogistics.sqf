@@ -88,6 +88,7 @@ private _aliveUnits = units _group select {alive _x};
             {
                 private _source = objNull;
                 private _magazine = "";
+                private _magazineAmmo = 0;
 
                 {
                     private _corpse = _x;
@@ -108,6 +109,7 @@ private _aliveUnits = units _group select {alive _x};
                         {
                             _source = _corpse;
                             _magazine = _mag;
+                            _magazineAmmo = _ammo;
                         };
 
                         if (!isNull _source) exitWith {};
@@ -122,7 +124,7 @@ private _aliveUnits = units _group select {alive _x};
                     if (_ai canAdd _magazine) then
                     {
                         _source removeMagazine _magazine;
-                        _ai addMagazine _magazine;
+                        _ai addMagazine [_magazine, _magazineAmmo];
                         _changed = true;
 
                         if (_debug) then
