@@ -104,7 +104,6 @@ private _aliveUnits = units _group select {alive _x};
                             {_mag in _compatible} &&
                             {_ammo > 0} &&
                             {!_loaded} &&
-                            {_corpse canAdd _mag}
                         ) then
                         {
                             _source = _corpse;
