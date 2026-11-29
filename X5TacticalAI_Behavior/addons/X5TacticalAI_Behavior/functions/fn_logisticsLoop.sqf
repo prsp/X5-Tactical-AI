@@ -1,10 +1,12 @@
 /*
     X5 Tactical AI - Logistics Loop
 
-    Processes registered, server-local infantry groups.
+    Processes registered, local infantry groups.
+
+    Only the current locality owner performs inventory operations.
 */
 
-if (!isServer) exitWith {};
+if (!isServer && {hasInterface}) exitWith {};
 
 private _groups = call X5_fnc_getRegisteredGroups;
 
@@ -13,9 +15,9 @@ private _groups = call X5_fnc_getRegisteredGroups;
 
     if (
         !isNull _group &&
+        {local _group} &&
         {_group getVariable ["X5_registered", false]} &&
-        {_group getVariable ["X5_behaviorEnabled", true]} &&
-        {local _group}
+        {_group getVariable ["X5_behaviorEnabled", true]}
     ) then
     {
         [_group] call X5_fnc_updateLogistics;
