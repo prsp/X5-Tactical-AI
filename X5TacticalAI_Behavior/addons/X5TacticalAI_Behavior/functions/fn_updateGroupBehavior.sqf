@@ -30,8 +30,9 @@ if (isNull _leader || {!alive _leader}) exitWith {false};
 private _range = missionNamespace getVariable ["X5_TAI_behaviorDetectionRange", 500];
 private _lostTimeout = missionNamespace getVariable ["X5_TAI_behaviorLostTimeout", 15];
 private _debug = missionNamespace getVariable ["X5_TAI_debug", true];
+private _combatMode = missionNamespace getVariable ["X5_TAI_behaviorCombatMode", "YELLOW"];
 
-private _knownEnemies = _group targets [true, _range];
+private _knownEnemies = _leader targets [true, _range];
 
 private _bestTarget = objNull;
 private _bestScore = -1;
@@ -43,7 +44,7 @@ private _bestScore = -1;
         !isNull _target &&
         {alive _target} &&
         {!(_target in (units _group))} &&
-        {(_groupSide = side _group; _groupSide getFriend (side _target)) < 0.6}
+        {(side _group) getFriend (side _target) < 0.6}
     ) then
     {
         private _knowledge = _group knowsAbout _target;
@@ -85,7 +86,7 @@ if (!isNull _bestTarget) then
         [_group, "COMBAT"] call X5_fnc_setGroupState;
 
         _group setCombatBehaviour "COMBAT";
-        _group setCombatMode "RED";
+        _group setCombatMode _combatMode;
 
         if (_debug) then
         {
