@@ -25,6 +25,9 @@ class CfgFunctions
             class behaviorLoop {};
             class updateGroupBehavior {};
             class restoreGroupBehavior {};
+            class logisticsInit { postInit = 1; };
+            class logisticsLoop {};
+            class updateLogistics {};
         };
     };
 };
