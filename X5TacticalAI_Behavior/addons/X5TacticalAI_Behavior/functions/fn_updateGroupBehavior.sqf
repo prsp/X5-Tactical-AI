@@ -14,11 +14,14 @@
     The behavior layer only changes combat posture when X5 has a known
     enemy target, then restores the original posture after the threat
     expires.
+
+    Locality:
+    This function must execute on the machine that currently owns the group.
 */
 
 params ["_group"];
 
-if (!isServer) exitWith {false};
+if (!isServer && {hasInterface}) exitWith {false};
 if (isNull _group) exitWith {false};
 if !(_group getVariable ["X5_registered", false]) exitWith {false};
 if !(_group getVariable ["X5_behaviorEnabled", true]) exitWith {false};
@@ -91,7 +94,8 @@ if (!isNull _bestTarget) then
         if (_debug) then
         {
             diag_log format [
-                "[X5 TAI Behavior] COMBAT | %1 | target=%2 | knowledge=%3 | distance=%4m",
+                "[X5 TAI Behavior] COMBAT | role=%1 | %2 | target=%3 | knowledge=%4 | distance=%5m",
+                if (isServer) then {"SERVER"} else {"HEADLESS_CLIENT"},
                 groupId _group,
                 typeOf _bestTarget,
                 _group knowsAbout _bestTarget,
