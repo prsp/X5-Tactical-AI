@@ -5,6 +5,7 @@
 
     Locality:
     This function must run on the machine that currently owns the group.
+    The registry is local to the current machine.
 */
 
 params ["_group"];
@@ -13,7 +14,10 @@ if (!isServer && {hasInterface}) exitWith {false};
 if (isNull _group) exitWith {false};
 if (!local _group) exitWith {false};
 if (!([_group] call X5_fnc_isValidGroup)) exitWith {false};
-if (_group getVariable ["X5_registered", false]) exitWith {true};
+
+private _registered = missionNamespace getVariable ["X5_TAI_registeredGroups", []];
+
+if (_group in _registered) exitWith {true};
 
 _group setVariable ["X5_registered", true];
 _group setVariable ["X5_behaviorEnabled", true, true];
@@ -24,8 +28,7 @@ _group setVariable ["X5_medicalTarget", objNull];
 _group setVariable ["X5_searchBuilding", objNull];
 _group setVariable ["X5_registeredAt", diag_tickTime];
 
-private _registered = missionNamespace getVariable ["X5_TAI_registeredGroups", []];
-_registered pushBackUnique _group;
+_registered pushBack _group;
 missionNamespace setVariable ["X5_TAI_registeredGroups", _registered];
 
 if (missionNamespace getVariable ["X5_TAI_debug", true]) then
