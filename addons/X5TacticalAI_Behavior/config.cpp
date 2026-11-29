@@ -31,6 +31,8 @@ class CfgFunctions
             class tacticalItems {};
             class findCover {};
             class combatMovement {};
+            class monitorGunfire {};
+            class investigateGunfire {};
         };
     };
 };
