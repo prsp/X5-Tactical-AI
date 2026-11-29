@@ -19,7 +19,7 @@ class CfgFunctions
 
         class TacticalAIBehavior
         {
-            file = "\\X5TacticalAI_Behavior\\functions";
+            file = "\X5TacticalAI_Behavior\functions";
 
             class behaviorInit { postInit = 1; };
             class behaviorLoop {};
