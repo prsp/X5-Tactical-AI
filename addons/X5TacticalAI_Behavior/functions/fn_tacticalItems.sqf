@@ -67,6 +67,7 @@ if (
             _damage >= 0.25 &&
             {_suppression < 0.60} &&
             {speed _unit < 1.5} &&
+            {!_healedThisTick} &&
             {!isNull _unit}
         ) then
         {
