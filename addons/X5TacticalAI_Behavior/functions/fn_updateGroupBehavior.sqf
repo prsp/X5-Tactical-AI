@@ -35,6 +35,7 @@ private _debug = missionNamespace getVariable ["X5_TAI_debug", true];
 private _combatMode = missionNamespace getVariable ["X5_TAI_behaviorCombatMode", "YELLOW"];
 
 [_group] call X5_fnc_monitorGunfire;
+[_group] call X5_fnc_uavSupport;
 
 private _knownEnemies = _leader targets [true, _range];
 
