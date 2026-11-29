@@ -29,10 +29,12 @@ missionNamespace setVariable ["X5_TAI_behaviorVersion", "0.1.0"];
 private _interval = missionNamespace getVariable ["X5_TAI_behaviorInterval", 1];
 private _range = missionNamespace getVariable ["X5_TAI_behaviorDetectionRange", 500];
 private _lostTimeout = missionNamespace getVariable ["X5_TAI_behaviorLostTimeout", 15];
+private _combatMode = missionNamespace getVariable ["X5_TAI_behaviorCombatMode", "YELLOW"];
 
 missionNamespace setVariable ["X5_TAI_behaviorInterval", _interval max 0.25];
 missionNamespace setVariable ["X5_TAI_behaviorDetectionRange", _range max 50];
 missionNamespace setVariable ["X5_TAI_behaviorLostTimeout", _lostTimeout max 1];
+missionNamespace setVariable ["X5_TAI_behaviorCombatMode", _combatMode];
 
 if (missionNamespace getVariable ["X5_TAI_debug", true]) then
 {
@@ -42,10 +44,11 @@ if (missionNamespace getVariable ["X5_TAI_debug", true]) then
         missionNamespace getVariable ["X5_TAI_behaviorVersion", "unknown"]
     ];
     diag_log format [
-        "[X5 TAI Behavior] Detection range: %1m | Lost timeout: %2s | Interval: %3s",
+        "[X5 TAI Behavior] Detection range: %1m | Lost timeout: %2s | Interval: %3s | Combat mode: %4",
         missionNamespace getVariable ["X5_TAI_behaviorDetectionRange", 500],
         missionNamespace getVariable ["X5_TAI_behaviorLostTimeout", 15],
-        missionNamespace getVariable ["X5_TAI_behaviorInterval", 1]
+        missionNamespace getVariable ["X5_TAI_behaviorInterval", 1],
+        missionNamespace getVariable ["X5_TAI_behaviorCombatMode", "YELLOW"]
     ];
     diag_log "[X5 TAI Behavior] Threat detection + combat posture only";
     diag_log "[X5 TAI Behavior] ========================================";
