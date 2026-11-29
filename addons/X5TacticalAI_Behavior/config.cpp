@@ -34,6 +34,7 @@ class CfgFunctions
             class monitorGunfire {};
             class investigateGunfire {};
             class mortarSupport {};
+            class vehicleSupport {};
         };
     };
 };
