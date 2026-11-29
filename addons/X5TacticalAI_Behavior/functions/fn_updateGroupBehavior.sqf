@@ -68,6 +68,7 @@ if (!isNull _bestTarget) then
     _group setVariable ["X5_lastKnownEnemy", _bestTarget];
     _group setVariable ["X5_lastKnownEnemyTime", diag_tickTime];
 
+    [_group, _bestTarget] call X5_fnc_combatMovement;
     [_group, _bestTarget] call X5_fnc_tacticalItems;
 
     if !(_group getVariable ["X5_behaviorOverrideActive", false]) then
