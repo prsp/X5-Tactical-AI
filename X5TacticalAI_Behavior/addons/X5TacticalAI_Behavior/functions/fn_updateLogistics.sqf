@@ -27,7 +27,6 @@ params ["_group"];
 
 if (!isServer && {hasInterface}) exitWith {false};
 if (isNull _group) exitWith {false};
-if !(_group getVariable ["X5_registered", false]) exitWith {false};
 if !(_group getVariable ["X5_behaviorEnabled", true]) exitWith {false};
 if (!local _group) exitWith {false};
 
