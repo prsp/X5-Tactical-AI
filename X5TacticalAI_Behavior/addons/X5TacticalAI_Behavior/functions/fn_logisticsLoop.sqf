@@ -16,7 +16,6 @@ private _groups = call X5_fnc_getRegisteredGroups;
     if (
         !isNull _group &&
         {local _group} &&
-        {_group getVariable ["X5_registered", false]} &&
         {_group getVariable ["X5_behaviorEnabled", true]}
     ) then
     {
