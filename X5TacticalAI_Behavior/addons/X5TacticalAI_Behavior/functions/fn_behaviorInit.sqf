@@ -16,15 +16,16 @@
     - perform flanking or building clearing yet
 
     Locality:
-    This first behavior pass only processes groups local to the server.
-    Headless Client locality will be added in a later behavior/locality phase.
+    - Runs on Dedicated Server / Player Server
+    - Runs on Headless Client
+    - Processes only groups local to the current machine
 */
 
-if (!isServer) exitWith {};
+if (!isServer && {hasInterface}) exitWith {};
 if (missionNamespace getVariable ["X5_TAI_behaviorInitialized", false]) exitWith {};
 
 missionNamespace setVariable ["X5_TAI_behaviorInitialized", true];
-missionNamespace setVariable ["X5_TAI_behaviorVersion", "0.1.0"];
+missionNamespace setVariable ["X5_TAI_behaviorVersion", "0.2.0"];
 
 private _interval = missionNamespace getVariable ["X5_TAI_behaviorInterval", 1];
 private _range = missionNamespace getVariable ["X5_TAI_behaviorDetectionRange", 500];
@@ -36,12 +37,15 @@ missionNamespace setVariable ["X5_TAI_behaviorDetectionRange", _range max 50];
 missionNamespace setVariable ["X5_TAI_behaviorLostTimeout", _lostTimeout max 1];
 missionNamespace setVariable ["X5_TAI_behaviorCombatMode", _combatMode];
 
+private _role = if (isServer) then {"SERVER"} else {"HEADLESS_CLIENT"};
+
 if (missionNamespace getVariable ["X5_TAI_debug", true]) then
 {
     diag_log "[X5 TAI Behavior] ========================================";
     diag_log format [
-        "[X5 TAI Behavior] Initialized | v%1",
-        missionNamespace getVariable ["X5_TAI_behaviorVersion", "unknown"]
+        "[X5 TAI Behavior] Initialized | v%1 | Role: %2",
+        missionNamespace getVariable ["X5_TAI_behaviorVersion", "unknown"],
+        _role
     ];
     diag_log format [
         "[X5 TAI Behavior] Detection range: %1m | Lost timeout: %2s | Interval: %3s | Combat mode: %4",
@@ -51,6 +55,7 @@ if (missionNamespace getVariable ["X5_TAI_debug", true]) then
         missionNamespace getVariable ["X5_TAI_behaviorCombatMode", "YELLOW"]
     ];
     diag_log "[X5 TAI Behavior] Threat detection + combat posture only";
+    diag_log "[X5 TAI Behavior] Locality: Server + Headless Client";
     diag_log "[X5 TAI Behavior] ========================================";
 };
 
