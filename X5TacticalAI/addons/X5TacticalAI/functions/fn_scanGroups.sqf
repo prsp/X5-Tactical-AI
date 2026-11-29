@@ -7,26 +7,25 @@
 
     Locality:
     Only groups local to this machine are registered.
-    The same group may therefore be registered independently on the
-    server and on a Headless Client as ownership changes.
+    The registration list itself is local to the machine.
 */
 
 if (!isServer && {hasInterface}) exitWith {};
 
+private _registered = missionNamespace getVariable ["X5_TAI_registeredGroups", []];
+
 {
     if (
         local _x &&
-        {[_x] call X5_fnc_isValidGroup}
+        {[_x] call X5_fnc_isValidGroup} &&
+        {!(_x in _registered)}
     ) then
     {
-        if !(_x getVariable ["X5_registered", false]) then
-        {
-            [_x] call X5_fnc_registerGroup;
-        };
+        [_x] call X5_fnc_registerGroup;
     };
 } forEach allGroups;
 
-private _registered = missionNamespace getVariable ["X5_TAI_registeredGroups", []];
+_registered = missionNamespace getVariable ["X5_TAI_registeredGroups", []];
 
 private _stale = _registered select
 {
@@ -39,7 +38,6 @@ private _stale = _registered select
     [_x] call X5_fnc_unregisterGroup;
 } forEach _stale;
 
-// Remove null / remote references as a final safety pass.
 _registered = missionNamespace getVariable ["X5_TAI_registeredGroups", []];
 _registered = _registered select
 {
