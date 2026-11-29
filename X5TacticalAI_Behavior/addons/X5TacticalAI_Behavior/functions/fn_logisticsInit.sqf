@@ -8,15 +8,16 @@
     - Does not spawn, duplicate, or magically create supplies.
 
     Locality:
-    - Runs on the server for server-local AI groups.
-    - HC locality will be handled by the later locality layer.
+    - Runs on Dedicated Server / Player Server
+    - Runs on Headless Client
+    - Processes only groups local to the current machine
 */
 
-if (!isServer) exitWith {};
+if (!isServer && {hasInterface}) exitWith {};
 if (missionNamespace getVariable ["X5_TAI_logisticsInitialized", false]) exitWith {};
 
 missionNamespace setVariable ["X5_TAI_logisticsInitialized", true];
-missionNamespace setVariable ["X5_TAI_logisticsVersion", "0.1.0"];
+missionNamespace setVariable ["X5_TAI_logisticsVersion", "0.2.0"];
 
 private _interval = missionNamespace getVariable ["X5_TAI_logisticsInterval", 2];
 private _searchRange = missionNamespace getVariable ["X5_TAI_logisticsSearchRange", 40];
@@ -31,12 +32,15 @@ missionNamespace setVariable ["X5_TAI_logisticsSearchRange", _searchRange max 5]
 missionNamespace setVariable ["X5_TAI_logisticsAmmoThreshold", _ammoThreshold max 0];
 missionNamespace setVariable ["X5_TAI_logisticsMedicalItems", _medicalItems];
 
+private _role = if (isServer) then {"SERVER"} else {"HEADLESS_CLIENT"};
+
 if (missionNamespace getVariable ["X5_TAI_debug", true]) then
 {
     diag_log "[X5 TAI Logistics] ========================================";
     diag_log format [
-        "[X5 TAI Logistics] Initialized | v%1",
-        missionNamespace getVariable ["X5_TAI_logisticsVersion", "unknown"]
+        "[X5 TAI Logistics] Initialized | v%1 | Role: %2",
+        missionNamespace getVariable ["X5_TAI_logisticsVersion", "unknown"],
+        _role
     ];
     diag_log format [
         "[X5 TAI Logistics] Search range: %1m | Interval: %2s | Ammo threshold: %3",
@@ -49,6 +53,7 @@ if (missionNamespace getVariable ["X5_TAI_debug", true]) then
         missionNamespace getVariable ["X5_TAI_logisticsMedicalItems", []]
     ];
     diag_log "[X5 TAI Logistics] Corpse recovery only";
+    diag_log "[X5 TAI Logistics] Locality: Server + Headless Client";
     diag_log "[X5 TAI Logistics] ========================================";
 };
 
