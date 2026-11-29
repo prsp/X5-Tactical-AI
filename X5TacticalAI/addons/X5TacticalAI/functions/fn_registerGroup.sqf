@@ -1,6 +1,12 @@
-/* [_group] call X5_fnc_registerGroup */
+/*
+    [_group] call X5_fnc_registerGroup
+
+    Registers an already-existing AI group.
+*/
+
 params ["_group"];
 
+if (!isServer) exitWith {false};
 if (!([_group] call X5_fnc_isValidGroup)) exitWith {false};
 if (_group getVariable ["X5_registered", false]) exitWith {true};
 
