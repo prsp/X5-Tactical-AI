@@ -241,6 +241,8 @@ if (
 
                 {
                     private _candidateMuzzle = _x;
+                    if (speed _unit < 1) then
+                    {
                     private _compatible = compatibleMagazines ["Put", _candidateMuzzle];
                     private _carried = magazines _unit;
                     private _found = _compatible findIf {_x in _carried};
@@ -250,6 +252,7 @@ if (
                         _mineUnit = _unit;
                         _mineMuzzle = _candidateMuzzle;
                         _mineMagazine = _compatible select _found;
+                    };
                     };
                 } forEach _mineMuzzles;
 
