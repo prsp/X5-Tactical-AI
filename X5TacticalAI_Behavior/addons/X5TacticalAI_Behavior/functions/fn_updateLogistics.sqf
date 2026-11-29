@@ -17,11 +17,15 @@
     Medical logic:
     - If the AI has none of the configured medical items, search nearby
       corpses for one.
+
+    Locality:
+    Inventory operations are performed only on the machine that owns
+    the AI group.
 */
 
 params ["_group"];
 
-if (!isServer) exitWith {false};
+if (!isServer && {hasInterface}) exitWith {false};
 if (isNull _group) exitWith {false};
 if !(_group getVariable ["X5_registered", false]) exitWith {false};
 if !(_group getVariable ["X5_behaviorEnabled", true]) exitWith {false};
@@ -103,7 +107,7 @@ private _aliveUnits = units _group select {alive _x};
                         if (
                             {_mag in _compatible} &&
                             {_ammo > 0} &&
-                            {!_loaded} &&
+                            {!_loaded}
                         ) then
                         {
                             _source = _corpse;
@@ -129,7 +133,8 @@ private _aliveUnits = units _group select {alive _x};
                         if (_debug) then
                         {
                             diag_log format [
-                                "[X5 TAI Logistics] REARM | group=%1 | unit=%2 | weapon=%3 | magazine=%4 | source=%5",
+                                "[X5 TAI Logistics] REARM | role=%1 | group=%2 | unit=%3 | weapon=%4 | magazine=%5 | source=%6",
+                                if (isServer) then {"SERVER"} else {"HEADLESS_CLIENT"},
                                 groupId _group,
                                 name _ai,
                                 _weapon,
@@ -195,7 +200,8 @@ private _aliveUnits = units _group select {alive _x};
                 if (_debug) then
                 {
                     diag_log format [
-                        "[X5 TAI Logistics] MEDICAL | group=%1 | unit=%2 | item=%3 | source=%4",
+                        "[X5 TAI Logistics] MEDICAL | role=%1 | group=%2 | unit=%3 | item=%4 | source=%5",
+                        if (isServer) then {"SERVER"} else {"HEADLESS_CLIENT"},
                         groupId _group,
                         name _ai,
                         _medicalItem,
