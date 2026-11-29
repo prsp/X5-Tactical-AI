@@ -31,10 +31,7 @@ _group setVariable ["X5_behaviorOverrideActive", false];
 _group setVariable ["X5_lastKnownEnemy", objNull];
 _group setVariable ["X5_lastKnownEnemyTime", -1];
 
-if (
-    _group getVariable ["X5_registered", false] &&
-    {_group getVariable ["X5_state", "UNREGISTERED"] == "COMBAT"}
-) then
+if (_group getVariable ["X5_state", "UNREGISTERED"] == "COMBAT") then
 {
     [_group, "IDLE"] call X5_fnc_setGroupState;
 };
