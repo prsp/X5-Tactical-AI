@@ -86,7 +86,7 @@ Eden object init fields execute on every machine, so this flag can be observed b
 ```sqf
 [group _unit] call X5_fnc_registerGroup;
 [group _unit] call X5_fnc_unregisterGroup;
-[group _unit] call X5_fnc_getRegisteredGroups;
+[] call X5_fnc_getRegisteredGroups;
 [group _unit] call X5_fnc_getGroupState;
 [group _unit, "COMBAT"] call X5_fnc_setGroupState;
 ```
