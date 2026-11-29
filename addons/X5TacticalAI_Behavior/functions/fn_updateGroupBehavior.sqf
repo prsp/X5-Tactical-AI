@@ -70,6 +70,7 @@ if (!isNull _bestTarget) then
     _group setVariable ["X5_lastKnownEnemy", _bestTarget];
     _group setVariable ["X5_lastKnownEnemyTime", diag_tickTime];
 
+    [_group, _bestTarget] call X5_fnc_vehicleSupport;
     [_group, _bestTarget] call X5_fnc_mortarSupport;
     [_group, _bestTarget] call X5_fnc_combatMovement;
     [_group, _bestTarget] call X5_fnc_tacticalItems;
@@ -115,6 +116,9 @@ else
 {
     // No concrete enemy target: investigate hostile gunfire that was heard nearby.
     if ([_group] call X5_fnc_investigateGunfire) exitWith {true};
+
+    // If the group has no current vehicle, allow it to use a nearby empty vehicle.
+    [_group, objNull] call X5_fnc_vehicleSupport;
 
     private _lastEnemy = _group getVariable ["X5_lastKnownEnemy", objNull];
     private _lastEnemyTime = _group getVariable ["X5_lastKnownEnemyTime", -1];
