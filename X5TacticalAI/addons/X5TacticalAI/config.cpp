@@ -19,7 +19,8 @@ class CfgFunctions
 
         class TacticalAI
         {
-            file = "X5TacticalAI\functions";
+            file = "X5TacticalAI\\functions";
+
             class init { postInit = 1; };
             class scanGroups {};
             class isValidGroup {};
@@ -27,6 +28,7 @@ class CfgFunctions
             class unregisterGroup {};
             class getGroupState {};
             class setGroupState {};
+            class getRegisteredGroups {};
         };
     };
 };
