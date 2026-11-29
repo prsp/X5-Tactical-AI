@@ -38,6 +38,7 @@ private _lastGrenade = _group getVariable ["X5_lastGrenadeTime", -1];
 private _lastSmoke = _group getVariable ["X5_lastSmokeTime", -1];
 private _lastMine = _group getVariable ["X5_lastMineTime", -1];
 private _lastHeal = _group getVariable ["X5_lastHealTime", -1];
+private _healedThisTick = false;
 
 private _units = units _group select {alive _x && {local _x}};
 
@@ -96,7 +97,7 @@ if (
                     ];
                 };
 
-                breakOut "X5_SELF_HEAL_LOOP";
+                _healedThisTick = true;
             };
         };
     } forEach _units;
