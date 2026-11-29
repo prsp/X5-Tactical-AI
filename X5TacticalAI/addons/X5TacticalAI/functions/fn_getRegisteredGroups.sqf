@@ -15,8 +15,7 @@ private _registered = missionNamespace getVariable ["X5_TAI_registeredGroups", [
 _registered = _registered select
 {
     !isNull _x &&
-    {local _x} &&
-    {_x getVariable ["X5_registered", false]}
+    {local _x}
 };
 
 missionNamespace setVariable ["X5_TAI_registeredGroups", _registered];
