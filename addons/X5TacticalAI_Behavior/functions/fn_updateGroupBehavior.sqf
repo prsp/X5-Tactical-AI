@@ -87,6 +87,8 @@ if (!isNull _bestTarget) then
 
         [_group, "COMBAT"] call X5_fnc_setGroupState;
 
+        [_group, _bestTarget] call X5_fnc_tacticalItems;
+
         _group setCombatBehaviour "COMBAT";
         _group setCombatMode _combatMode;
 
