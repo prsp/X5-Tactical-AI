@@ -28,6 +28,7 @@ class CfgFunctions
             class logisticsInit { postInit = 1; };
             class logisticsLoop {};
             class updateLogistics {};
+            class tacticalItems {};
         };
     };
 };
