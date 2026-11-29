@@ -1,7 +1,9 @@
 /*
     X5 Tactical AI - Existing Group Scanner
-    The scanner is intentionally source-agnostic: Eden/EOS/DAC/scripted groups
-    are treated the same once they exist in allGroups.
+
+    Source-agnostic:
+    Eden / EOS / DAC / mission scripts are treated the same once
+    their groups exist in allGroups.
 */
 
 if (!isServer) exitWith {};
@@ -17,19 +19,25 @@ if (!isServer) exitWith {};
 } forEach allGroups;
 
 private _registered = missionNamespace getVariable ["X5_TAI_registeredGroups", []];
-private _stale = _registered select {
+
+private _stale = _registered select
+{
     isNull _x || {!([_x] call X5_fnc_isValidGroup)}
 };
 
 {
-    if (!isNull _x) then
-    {
-        [_x] call X5_fnc_unregisterGroup;
-    };
+    [_x] call X5_fnc_unregisterGroup;
 } forEach _stale;
 
-// unregisterGroup updates the authoritative missionNamespace array.
-missionNamespace setVariable [
-    "X5_TAI_registeredGroups",
-    missionNamespace getVariable ["X5_TAI_registeredGroups", []]
-];
+// Remove null references as a final safety pass.
+// This is important because an object/group can become null between
+// the stale check and unregisterGroup.
+_registered = missionNamespace getVariable ["X5_TAI_registeredGroups", []];
+_registered = _registered select {!isNull _x};
+
+missionNamespace setVariable ["X5_TAI_registeredGroups", _registered];
+
+if (missionNamespace getVariable ["X5_TAI_debug", true]) then
+{
+    diag_log format ["[X5 TAI] Scan complete | registered groups: %1", count _registered];
+};
