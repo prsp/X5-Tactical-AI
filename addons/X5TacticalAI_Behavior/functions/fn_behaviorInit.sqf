@@ -49,6 +49,8 @@ missionNamespace setVariable ["X5_TAI_smokeCooldown", (missionNamespace getVaria
 missionNamespace setVariable ["X5_TAI_mineCooldown", (missionNamespace getVariable ["X5_TAI_mineCooldown", 45]) max 10];
 missionNamespace setVariable ["X5_TAI_healCooldown", (missionNamespace getVariable ["X5_TAI_healCooldown", 20]) max 5];
 missionNamespace setVariable ["X5_TAI_combatMoveCooldown", (missionNamespace getVariable ["X5_TAI_combatMoveCooldown", 15]) max 5];
+missionNamespace setVariable ["X5_TAI_gunfireInvestigateTimeout", (missionNamespace getVariable ["X5_TAI_gunfireInvestigateTimeout", 25]) max 5];
+missionNamespace setVariable ["X5_TAI_gunfireInvestigateCooldown", (missionNamespace getVariable ["X5_TAI_gunfireInvestigateCooldown", 12]) max 3];
 
 private _role = if (isServer) then {"SERVER"} else {"HEADLESS_CLIENT"};
 
