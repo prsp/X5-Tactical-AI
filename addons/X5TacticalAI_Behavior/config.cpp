@@ -33,6 +33,7 @@ class CfgFunctions
             class combatMovement {};
             class monitorGunfire {};
             class investigateGunfire {};
+            class mortarSupport {};
         };
     };
 };
