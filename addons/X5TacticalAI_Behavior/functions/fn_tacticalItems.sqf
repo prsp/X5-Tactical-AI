@@ -212,10 +212,7 @@ if (
         {(_group getVariable ["X5_state", "UNREGISTERED"]) == "COMBAT"}
     ) then
     {
-        private _minePos = _leader getPos [
-            15,
-            _leader getDir _target
-        ];
+        private _minePos = getPosATL _leader;
 
         private _nearbyMine = allMines findIf {
             !isNull _x &&
