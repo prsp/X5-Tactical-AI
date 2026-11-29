@@ -1,0 +1,119 @@
+/*
+    X5 Tactical AI - Group Behavior Update
+
+    Phase 1:
+    Detect known enemy targets and apply a combat posture.
+
+    Important:
+    - No waypoint manipulation.
+    - No movement orders.
+    - No target creation/reveal.
+    - No forced attack order.
+    - Existing mission/Zeus/EOS/DAC movement plans remain intact.
+
+    The behavior layer only changes combat posture when X5 has a known
+    enemy target, then restores the original posture after the threat
+    expires.
+*/
+
+params ["_group"];
+
+if (!isServer) exitWith {false};
+if (isNull _group) exitWith {false};
+if !(_group getVariable ["X5_registered", false]) exitWith {false};
+if !(_group getVariable ["X5_behaviorEnabled", true]) exitWith {false};
+if (!local _group) exitWith {false};
+
+private _leader = leader _group;
+if (isNull _leader || {!alive _leader}) exitWith {false};
+
+private _range = missionNamespace getVariable ["X5_TAI_behaviorDetectionRange", 500];
+private _lostTimeout = missionNamespace getVariable ["X5_TAI_behaviorLostTimeout", 15];
+private _debug = missionNamespace getVariable ["X5_TAI_debug", true];
+
+private _knownEnemies = _group targets [true, _range];
+
+private _bestTarget = objNull;
+private _bestScore = -1;
+
+{
+    private _target = _x;
+
+    if (
+        !isNull _target &&
+        {alive _target} &&
+        {!(_target in (units _group))} &&
+        {(_groupSide = side _group; _groupSide getFriend (side _target)) < 0.6}
+    ) then
+    {
+        private _knowledge = _group knowsAbout _target;
+        private _distance = _leader distance2D _target;
+
+        // Prioritize knowledge first, then distance.
+        private _score = (_knowledge * 1000) - _distance;
+
+        if (_score > _bestScore) then
+        {
+            _bestScore = _score;
+            _bestTarget = _target;
+        };
+    };
+} forEach _knownEnemies;
+
+if (!isNull _bestTarget) then
+{
+    _group setVariable ["X5_lastKnownEnemy", _bestTarget];
+    _group setVariable ["X5_lastKnownEnemyTime", diag_tickTime];
+
+    if !(_group getVariable ["X5_behaviorOverrideActive", false]) then
+    {
+        _group setVariable ["X5_prevCombatMode", combatMode _group];
+        _group setVariable ["X5_prevCombatBehaviour", combatBehaviour _group];
+
+        private _firstUnit = (units _group) select 0;
+        if (!isNull _firstUnit) then
+        {
+            _group setVariable ["X5_prevBehaviour", behaviour _firstUnit];
+        }
+        else
+        {
+            _group setVariable ["X5_prevBehaviour", "AWARE"];
+        };
+
+        _group setVariable ["X5_behaviorOverrideActive", true];
+
+        [_group, "COMBAT"] call X5_fnc_setGroupState;
+
+        _group setCombatBehaviour "COMBAT";
+        _group setCombatMode "RED";
+
+        if (_debug) then
+        {
+            diag_log format [
+                "[X5 TAI Behavior] COMBAT | %1 | target=%2 | knowledge=%3 | distance=%4m",
+                groupId _group,
+                typeOf _bestTarget,
+                _group knowsAbout _bestTarget,
+                round (_leader distance2D _bestTarget)
+            ];
+        };
+    };
+
+    true
+}
+else
+{
+    private _lastEnemy = _group getVariable ["X5_lastKnownEnemy", objNull];
+    private _lastEnemyTime = _group getVariable ["X5_lastKnownEnemyTime", -1];
+
+    if (
+        _group getVariable ["X5_behaviorOverrideActive", false] &&
+        {_lastEnemyTime >= 0} &&
+        {(diag_tickTime - _lastEnemyTime) >= _lostTimeout}
+    ) then
+    {
+        [_group] call X5_fnc_restoreGroupBehavior;
+    };
+
+    true
+};
