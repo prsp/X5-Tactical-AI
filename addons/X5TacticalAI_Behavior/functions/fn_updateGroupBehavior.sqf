@@ -36,6 +36,10 @@ private _combatMode = missionNamespace getVariable ["X5_TAI_behaviorCombatMode",
 
 [_group] call X5_fnc_monitorGunfire;
 [_group] call X5_fnc_staticWeaponAssembly;
+if (missionNamespace getVariable ["X5_TAI_useStaticWeaponCrew", true]) then
+{
+    [_group] call X5_fnc_staticWeaponCrew;
+};
 if (missionNamespace getVariable ["X5_TAI_useHitReactions", true]) then
 {
     [_group] call X5_fnc_monitorHitReactions;
