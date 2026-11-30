@@ -44,6 +44,7 @@ class CfgFunctions
             class engineerSupport {};
             class advancedCover {};
             class staticWeaponAssembly {};
+            class staticWeaponCrew {};
             class tacticalPeek {};
         };
     };
