@@ -56,6 +56,17 @@ if !(_group getVariable ["X5_behaviorEnabled", true]) exitWith {false};
             _group setVariable ["X5_lastHeardGunfireTime", diag_tickTime];
             _group setVariable ["X5_lastHeardGunfireDistance", _distance];
 
+            if (missionNamespace getVariable ["X5_TAI_useSuppression", true]) then
+            {
+                [
+                    _unit,
+                    _firer,
+                    _distance,
+                    _ammo,
+                    "NEAR_MISS"
+                ] call X5_fnc_suppressionReaction;
+            };
+
             if (missionNamespace getVariable ["X5_TAI_debug", true]) then
             {
                 diag_log format [
