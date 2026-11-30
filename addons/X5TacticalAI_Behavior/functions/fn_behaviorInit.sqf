@@ -73,6 +73,11 @@ missionNamespace setVariable ["X5_TAI_engineerSearchRange", (missionNamespace ge
 missionNamespace setVariable ["X5_TAI_engineerDamageThreshold", (missionNamespace getVariable ["X5_TAI_engineerDamageThreshold", 0.15]) max 0.05 min 0.95];
 missionNamespace setVariable ["X5_TAI_engineerRepairDistance", (missionNamespace getVariable ["X5_TAI_engineerRepairDistance", 8]) max 3];
 missionNamespace setVariable ["X5_TAI_engineerRepairTimeout", (missionNamespace getVariable ["X5_TAI_engineerRepairTimeout", 90]) max 30];
+missionNamespace setVariable ["X5_TAI_useAdvancedCover", missionNamespace getVariable ["X5_TAI_useAdvancedCover", true]];
+missionNamespace setVariable ["X5_TAI_coverCooldown", (missionNamespace getVariable ["X5_TAI_coverCooldown", 12]) max 5];
+missionNamespace setVariable ["X5_TAI_coverSearchRange", (missionNamespace getVariable ["X5_TAI_coverSearchRange", 60]) max 15];
+missionNamespace setVariable ["X5_TAI_buildingSearchRange", (missionNamespace getVariable ["X5_TAI_buildingSearchRange", 60]) max 15];
+missionNamespace setVariable ["X5_TAI_buildingCoverChance", (missionNamespace getVariable ["X5_TAI_buildingCoverChance", 0.75]) max 0 min 1];
 
 private _role = if (isServer) then {"SERVER"} else {"HEADLESS_CLIENT"};
 
