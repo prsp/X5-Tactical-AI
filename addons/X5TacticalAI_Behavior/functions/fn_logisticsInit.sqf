@@ -21,7 +21,8 @@ missionNamespace setVariable ["X5_TAI_logisticsVersion", "0.2.0"];
 
 private _interval = missionNamespace getVariable ["X5_TAI_logisticsInterval", 2];
 private _searchRange = missionNamespace getVariable ["X5_TAI_logisticsSearchRange", 40];
-private _ammoThreshold = missionNamespace getVariable ["X5_TAI_logisticsAmmoThreshold", 0];
+private _ammoThreshold = missionNamespace getVariable ["X5_TAI_logisticsAmmoThreshold", 1];
+private _rearmCooldown = missionNamespace getVariable ["X5_TAI_logisticsRearmCooldown", 10];
 private _medicalItems = missionNamespace getVariable [
     "X5_TAI_logisticsMedicalItems",
     ["FirstAidKit", "Medikit"]
@@ -30,6 +31,7 @@ private _medicalItems = missionNamespace getVariable [
 missionNamespace setVariable ["X5_TAI_logisticsInterval", _interval max 0.5];
 missionNamespace setVariable ["X5_TAI_logisticsSearchRange", _searchRange max 5];
 missionNamespace setVariable ["X5_TAI_logisticsAmmoThreshold", _ammoThreshold max 0];
+missionNamespace setVariable ["X5_TAI_logisticsRearmCooldown", _rearmCooldown max 3];
 missionNamespace setVariable ["X5_TAI_logisticsMedicalItems", _medicalItems];
 
 private _role = if (isServer) then {"SERVER"} else {"HEADLESS_CLIENT"};
@@ -46,13 +48,14 @@ if (missionNamespace getVariable ["X5_TAI_debug", true]) then
         "[X5 TAI Logistics] Search range: %1m | Interval: %2s | Ammo threshold: %3",
         missionNamespace getVariable ["X5_TAI_logisticsSearchRange", 40],
         missionNamespace getVariable ["X5_TAI_logisticsInterval", 2],
-        missionNamespace getVariable ["X5_TAI_logisticsAmmoThreshold", 0]
+        missionNamespace getVariable ["X5_TAI_logisticsAmmoThreshold", 1],
+        missionNamespace getVariable ["X5_TAI_logisticsRearmCooldown", 10]
     ];
     diag_log format [
         "[X5 TAI Logistics] Medical items: %1",
         missionNamespace getVariable ["X5_TAI_logisticsMedicalItems", []]
     ];
-    diag_log "[X5 TAI Logistics] Corpse recovery only";
+    diag_log "[X5 TAI Logistics] Advanced rearming: teammate backpacks + containers + vehicles + corpses";
     diag_log "[X5 TAI Logistics] Locality: Server + Headless Client";
     diag_log "[X5 TAI Logistics] ========================================";
 };
