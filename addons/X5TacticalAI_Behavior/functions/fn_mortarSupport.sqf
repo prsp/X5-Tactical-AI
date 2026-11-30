@@ -207,7 +207,7 @@ if (!isNull _tubeCarrier && {!isNull _supportCarrier}) then
                     {
                         _tubeCarrier assignAsGunner _deployedMortar;
                         [_tubeCarrier] orderGetIn true;
-                        _tubeCarrier moveInGunner _deployedMortar;
+                        _tubeCarrier doMove (getPosATL _deployedMortar);
                     };
 
                     _group setVariable ["X5_activeMortar", _deployedMortar];
