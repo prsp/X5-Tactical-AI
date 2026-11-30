@@ -73,7 +73,6 @@ missionNamespace setVariable ["X5_TAI_engineerSearchRange", (missionNamespace ge
 missionNamespace setVariable ["X5_TAI_engineerDamageThreshold", (missionNamespace getVariable ["X5_TAI_engineerDamageThreshold", 0.15]) max 0.05 min 0.95];
 missionNamespace setVariable ["X5_TAI_engineerRepairDistance", (missionNamespace getVariable ["X5_TAI_engineerRepairDistance", 8]) max 3];
 missionNamespace setVariable ["X5_TAI_engineerRepairTimeout", (missionNamespace getVariable ["X5_TAI_engineerRepairTimeout", 90]) max 30];
-missionNamespace setVariable ["X5_TAI_engineerReturnDistance", (missionNamespace getVariable ["X5_TAI_engineerReturnDistance", 20]) max 5];
 
 private _role = if (isServer) then {"SERVER"} else {"HEADLESS_CLIENT"};
 
@@ -92,7 +91,7 @@ if (missionNamespace getVariable ["X5_TAI_debug", true]) then
         missionNamespace getVariable ["X5_TAI_behaviorInterval", 1],
         missionNamespace getVariable ["X5_TAI_behaviorCombatMode", "YELLOW"]
     ];
-    diag_log "[X5 TAI Behavior] Threat detection + combat movement + tactical items";
+    diag_log "[X5 TAI Behavior] Threat detection + combat movement + tactical items + engineer support";
     diag_log "[X5 TAI Behavior] Locality: Server + Headless Client";
     diag_log "[X5 TAI Behavior] ========================================";
 };
