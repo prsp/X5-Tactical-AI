@@ -47,7 +47,7 @@ private _mortarWeaponBags = [
     "B_Mortar_01_Weapon_grn_F",
     "B_G_Mortar_01_Weapon_F",
     "O_G_Mortar_01_Weapon_F",
-    "I_G_Mortar_01_Weapon_F
+    "I_G_Mortar_01_Weapon_F"
 ];
 
 private _mortarSupportBags = [
