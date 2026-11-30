@@ -37,6 +37,8 @@ class CfgFunctions
             class vehicleSupport {};
             class uavSupport {};
             class shareTargetInfo {};
+            class hitReaction {};
+            class monitorHitReactions {};
         };
     };
 };
