@@ -131,7 +131,9 @@ private _candidates = [];
                     _isArtillery,
                     _hasWeaponSeat,
                     _hasDriverSeat,
-                    _hasCargo
+                    _hasCargo,
+                    _gunnerSeats,
+                    _commanderSeats
                 ];
             };
         };
@@ -148,6 +150,8 @@ private _isArtillery = _best select 2;
 private _hasWeaponSeat = _best select 3;
 private _hasDriverSeat = _best select 4;
 private _hasCargo = _best select 5;
+private _gunnerSeats = _best select 6;
+private _commanderSeats = _best select 7;
 
 private _assigned = false;
 private _chosenUnit = objNull;
