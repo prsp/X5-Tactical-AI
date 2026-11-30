@@ -57,6 +57,10 @@ if (isNull _weapon) exitWith {false};
 
 private _debug = missionNamespace getVariable ["X5_TAI_debug", true];
 private _now = diag_tickTime;
+private _searchRange = missionNamespace getVariable [
+    "X5_TAI_staticCrewSearchRange",
+    25
+];
 private _cooldown = missionNamespace getVariable [
     "X5_TAI_staticCrewCooldown",
     5
@@ -124,7 +128,7 @@ else
         {
             private _distance = _unit distance2D _weapon;
 
-            if (_distance <= 25) then
+            if (_distance <= _searchRange) then
             {
                 private _score = _distance;
 
