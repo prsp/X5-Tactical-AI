@@ -40,6 +40,7 @@ class CfgFunctions
             class hitReaction {};
             class monitorHitReactions {};
             class engineerSupport {};
+            class advancedCover {};
         };
     };
 };
