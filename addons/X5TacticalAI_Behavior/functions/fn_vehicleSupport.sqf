@@ -30,6 +30,11 @@ private _lastUse = _group getVariable ["X5_lastVehicleUseTime", -1];
 
 if ((_now - _lastUse) < _cooldown) exitWith {false};
 
+// Do not issue a second boarding order while an AI is already walking
+// toward a vehicle/static weapon. moveIn* is intentionally NOT used:
+// it teleports the unit into the seat.
+if (_group getVariable ["X5_vehicleBoarding", false]) exitWith {false};
+
 private _leader = leader _group;
 if (isNull _leader || {!alive _leader}) exitWith {false};
 
@@ -192,17 +197,18 @@ if (!isNull _target && {alive _target} && {_hasWeaponSeat}) then
         {
             _weaponUnit assignAsGunner _vehicle;
             [_weaponUnit] orderGetIn true;
-            _weaponUnit moveInGunner _vehicle;
+            _weaponUnit doMove (getPosATL _vehicle);
         }
         else
         {
             _weaponUnit assignAsCommander _vehicle;
             [_weaponUnit] orderGetIn true;
-            _weaponUnit moveInCommander _vehicle;
+            _weaponUnit doMove (getPosATL _vehicle);
         };
 
         _chosenUnit = _weaponUnit;
         _assigned = true;
+        _group setVariable ["X5_vehicleBoarding", true];
 
         // If the vehicle is artillery, immediately prepare it for support.
         if (_isArtillery) then
@@ -228,10 +234,11 @@ if (!_assigned && {_hasDriverSeat}) then
     {
         _driverUnit assignAsDriver _vehicle;
         [_driverUnit] orderGetIn true;
-        _driverUnit moveInDriver _vehicle;
+        _driverUnit doMove (getPosATL _vehicle);
 
         _chosenUnit = _driverUnit;
         _assigned = true;
+        _group setVariable ["X5_vehicleBoarding", true];
     };
 };
 
@@ -260,14 +267,84 @@ if (!_assigned && {_hasCargo}) then
     {
         _cargoUnit assignAsCargo _vehicle;
         [_cargoUnit] orderGetIn true;
-        _cargoUnit moveInCargo _vehicle;
+        _cargoUnit doMove (getPosATL _vehicle);
 
         _chosenUnit = _cargoUnit;
         _assigned = true;
+        _group setVariable ["X5_vehicleBoarding", true];
     };
 };
 
 if (!_assigned) exitWith {false};
+
+_group setVariable ["X5_lastVehicleUseTime", _now];
+
+// Monitor the boarding asynchronously. This keeps the behavior loop free
+// while allowing the AI to physically walk to the static weapon/vehicle.
+// If the order fails or the vehicle disappears, clear the pending state.
+private _boardingUnit = _chosenUnit;
+private _boardingVehicle = _vehicle;
+
+[_group, _boardingUnit, _boardingVehicle] spawn
+{
+    params ["_group", "_unit", "_vehicle"];
+
+    private _timeout = diag_tickTime + 30;
+
+    waitUntil
+    {
+        sleep 0.25;
+
+        (
+            !alive _unit ||
+            isNull _vehicle ||
+            {!alive _vehicle} ||
+            {vehicle _unit == _vehicle} ||
+            {diag_tickTime >= _timeout}
+        )
+    };
+
+    if (
+        alive _unit &&
+        {!isNull _vehicle} &&
+        {alive _vehicle} &&
+        {vehicle _unit == _vehicle}
+    ) then
+    {
+        _group setVariable ["X5_vehicleBoarding", false];
+
+        if (missionNamespace getVariable ["X5_TAI_debug", true]) then
+        {
+            diag_log format [
+                "[X5 TAI Vehicle] BOARDED | group=%1 | unit=%2 | vehicle=%3 | type=%4",
+                groupId _group,
+                name _unit,
+                typeOf _vehicle,
+                _vehicle
+            ];
+        };
+    }
+    else
+    {
+        // Cancel stale assignment after timeout/failure.
+        if (alive _unit) then
+        {
+            unassignVehicle _unit;
+        };
+
+        _group setVariable ["X5_vehicleBoarding", false];
+
+        if (missionNamespace getVariable ["X5_TAI_debug", true]) then
+        {
+            diag_log format [
+                "[X5 TAI Vehicle] BOARDING_FAILED | group=%1 | unit=%2 | vehicle=%3",
+                groupId _group,
+                name _unit,
+                if (isNull _vehicle) then {"NULL"} else {typeOf _vehicle}
+            ];
+        };
+    };
+};
 
 _group setVariable ["X5_lastVehicleUseTime", _now];
 _group setVariable ["X5_activeVehicle", _vehicle];
