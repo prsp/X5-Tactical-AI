@@ -41,6 +41,7 @@ class CfgFunctions
             class monitorHitReactions {};
             class engineerSupport {};
             class advancedCover {};
+            class staticWeaponAssembly {};
         };
     };
 };
