@@ -69,6 +69,11 @@ private _bestScore = -1;
 if (!isNull _bestTarget) then
 {
     _group setVariable ["X5_lastKnownEnemy", _bestTarget];
+
+    if (missionNamespace getVariable ["X5_TAI_useSquadComms", true]) then
+    {
+        [_group, _bestTarget] call X5_fnc_shareTargetInfo;
+    };
     _group setVariable ["X5_lastKnownEnemyTime", diag_tickTime];
 
     [_group, _bestTarget] call X5_fnc_vehicleSupport;
