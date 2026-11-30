@@ -104,7 +104,7 @@ private _aliveUnits = units _group select {alive _x};
                         private _loaded = _entry select 2;
 
                         if (
-                            {_mag in _compatible} &&
+                            _mag in _compatible &&
                             {_ammo > 0} &&
                             {!_loaded}
                         ) then
