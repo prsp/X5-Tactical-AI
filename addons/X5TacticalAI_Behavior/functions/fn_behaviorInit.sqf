@@ -63,6 +63,9 @@ missionNamespace setVariable ["X5_TAI_uavSearchRadius", (missionNamespace getVar
 missionNamespace setVariable ["X5_TAI_uavDetectionRange", (missionNamespace getVariable ["X5_TAI_uavDetectionRange", 800]) max 100];
 missionNamespace setVariable ["X5_TAI_uavScanDistance", (missionNamespace getVariable ["X5_TAI_uavScanDistance", 350]) max 100];
 missionNamespace setVariable ["X5_TAI_uavAltitude", (missionNamespace getVariable ["X5_TAI_uavAltitude", 120]) max 30];
+missionNamespace setVariable ["X5_TAI_useSquadComms", missionNamespace getVariable ["X5_TAI_useSquadComms", true]];
+missionNamespace setVariable ["X5_TAI_radioRange", (missionNamespace getVariable ["X5_TAI_radioRange", 1500]) max 100];
+missionNamespace setVariable ["X5_TAI_radioShareCooldown", (missionNamespace getVariable ["X5_TAI_radioShareCooldown", 8]) max 2];
 
 private _role = if (isServer) then {"SERVER"} else {"HEADLESS_CLIENT"};
 
