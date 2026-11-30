@@ -39,6 +39,7 @@ class CfgFunctions
             class shareTargetInfo {};
             class hitReaction {};
             class monitorHitReactions {};
+            class engineerSupport {};
         };
     };
 };
