@@ -43,9 +43,19 @@ private _idleInterval = missionNamespace getVariable [
     2
 ];
 
-private _cursor = missionNamespace getVariable [
-    "X5_TAI_schedulerCursor",
+private _activeCursor = missionNamespace getVariable [
+    "X5_TAI_schedulerActiveCursor",
     0
+];
+
+private _idleCursor = missionNamespace getVariable [
+    "X5_TAI_schedulerIdleCursor",
+    0
+];
+
+private _lastDebug = missionNamespace getVariable [
+    "X5_TAI_schedulerLastDebugTime",
+    -1
 ];
 
 private _dueActive = [];
@@ -131,18 +141,30 @@ private _dueIdle = [];
 
 private _processed = 0;
 
+if (count _dueActive > 0) then
 {
-    if (_processed >= _budget) exitWith {};
+    private _activeCount = count _dueActive;
+    private _start = _activeCursor mod _activeCount;
 
-    [_x] call X5_fnc_updateGroupBehavior;
+    for "_i" from 0 to (_budget - 1) do
+    {
+        if (_i >= _activeCount) exitWith {};
 
-    _x setVariable [
-        "X5_schedulerNextRun",
-        _now + _activeInterval
-    ];
+        private _index = (_start + _i) mod _activeCount;
+        private _group = _dueActive select _index;
 
-    _processed = _processed + 1;
-} forEach _dueActive;
+        [_group] call X5_fnc_updateGroupBehavior;
+
+        _group setVariable [
+            "X5_schedulerNextRun",
+            _now + _activeInterval
+        ];
+
+        _processed = _processed + 1;
+    };
+
+    _activeCursor = (_start + _processed) mod _activeCount;
+};
 
 // ------------------------------------------------------------
 // Use remaining budget for idle groups in round-robin order.
@@ -156,7 +178,8 @@ private _remaining = _budget - _processed;
 if (_remaining > 0 && {count _dueIdle > 0}) then
 {
     private _idleCount = count _dueIdle;
-    private _start = _cursor mod _idleCount;
+    private _start = _idleCursor mod _idleCount;
+    private _idleProcessed = 0;
 
     for "_i" from 0 to (_remaining - 1) do
     {
@@ -173,22 +196,32 @@ if (_remaining > 0 && {count _dueIdle > 0}) then
         ];
 
         _processed = _processed + 1;
+        _idleProcessed = _idleProcessed + 1;
     };
 
-    _cursor = (_start + _remaining) mod _idleCount;
+    _idleCursor = (_start + _idleProcessed) mod _idleCount;
 };
 
-missionNamespace setVariable ["X5_TAI_schedulerCursor", _cursor];
+missionNamespace setVariable ["X5_TAI_schedulerActiveCursor", _activeCursor];
+missionNamespace setVariable ["X5_TAI_schedulerIdleCursor", _idleCursor];
 
-if (missionNamespace getVariable ["X5_TAI_debug", true]) then
+if (
+    missionNamespace getVariable ["X5_TAI_debug", true] &&
+    {_lastDebug < 0 || {(_now - _lastDebug) >= 2}}
+) then
 {
     diag_log format [
-        "[X5 TAI Scheduler] TICK | groups=%1 | activeDue=%2 | idleDue=%3 | processed=%4 | budget=%5",
+        "[X5 TAI Scheduler] STATUS | groups=%1 | activeDue=%2 | idleDue=%3 | processed=%4 | budget=%5",
         count _groups,
         count _dueActive,
         count _dueIdle,
         _processed,
         _budget
+    ];
+
+    missionNamespace setVariable [
+        "X5_TAI_schedulerLastDebugTime",
+        _now
     ];
 };
 
