@@ -27,6 +27,234 @@ private _lastFire = _group getVariable ["X5_lastMortarFireTime", -1];
 
 if ((_now - _lastFire) < _cooldown) exitWith {false};
 
+// ------------------------------------------------------------
+// MORTAR BACKPACK DEPLOYMENT
+// Vanilla Mk6 mortars are carried as two compatible weapon bags:
+// - *_Mortar_01_Weapon_F  : mortar tube
+// - *_Mortar_01_support_F : bipod / support
+//
+// X5 looks for both parts inside the same group. The support bag is
+// dropped into a local weapon holder, then the tube carrier performs
+// the native Assemble action on that bag. This mirrors the vanilla
+// static-weapon assembly workflow instead of spawning a mortar.
+// ------------------------------------------------------------
+
+private _mortarWeaponBags = [
+    "B_Mortar_01_Weapon_F",
+    "O_Mortar_01_Weapon_F",
+    "I_Mortar_01_Weapon_F",
+    "I_E_Mortar_01_Weapon_F",
+    "B_Mortar_01_Weapon_grn_F",
+    "B_G_Mortar_01_Weapon_F",
+    "O_G_Mortar_01_Weapon_F",
+    "I_G_Mortar_01_Weapon_F
+];
+
+private _mortarSupportBags = [
+    "B_Mortar_01_support_F",
+    "O_Mortar_01_support_F",
+    "I_Mortar_01_support_F",
+    "I_E_Mortar_01_support_F",
+    "B_Mortar_01_support_grn_F"
+];
+
+private _tubeCarrier = objNull;
+private _supportCarrier = objNull;
+
+{
+    private _unit = _x;
+
+    if (
+        alive _unit &&
+        {local _unit} &&
+        {vehicle _unit == _unit} &&
+        {!isPlayer _unit}
+    ) then
+    {
+        private _bag = backpack _unit;
+
+        if ((_bag in _mortarWeaponBags) && {isNull _tubeCarrier}) then
+        {
+            _tubeCarrier = _unit;
+        };
+
+        if ((_bag in _mortarSupportBags) && {isNull _supportCarrier}) then
+        {
+            _supportCarrier = _unit;
+        };
+    };
+} forEach (units _group);
+
+if (!isNull _tubeCarrier && {!isNull _supportCarrier}) then
+{
+    private _existingMortars = nearestObjects [
+        getPosATL _tubeCarrier,
+        ["StaticWeapon"],
+        8
+    ];
+
+    if (_existingMortars isEqualTo []) then
+    {
+        private _holder = createVehicle [
+            "WeaponHolderSimulated",
+            getPosATL _supportCarrier,
+            [],
+            0,
+            "CAN_COLLIDE"
+        ];
+
+        if (!isNull _holder) then
+        {
+            private _supportBagClass = backpack _supportCarrier;
+
+            if (_debug) then
+            {
+                diag_log format [
+                    "[X5 TAI Mortar] ASSEMBLE | group=%1 | tubeCarrier=%2 | supportCarrier=%3 | tubeBag=%4 | supportBag=%5",
+                    groupId _group,
+                    name _tubeCarrier,
+                    name _supportCarrier,
+                    backpack _tubeCarrier,
+                    _supportBagClass
+                ];
+            };
+
+            // Drop only the support/bipod bag. The tube carrier keeps
+            // the weapon bag required for the Assemble action.
+            _supportCarrier action ["DropBag", _holder, _supportBagClass];
+
+            private _assembleTimeout = diag_tickTime + 8;
+            private _supportBagObject = objNull;
+
+            waitUntil
+            {
+                sleep 0.2;
+
+                private _holders = nearestObjects [
+                    getPosATL _tubeCarrier,
+                    ["WeaponHolderSimulated", "WeaponHolder"],
+                    6
+                ];
+
+                {
+                    private _holderCandidate = _x;
+
+                    if (
+                        !isNull _holderCandidate &&
+                        {alive _holderCandidate}
+                    ) then
+                    {
+                        private _nearBags = getItemCargo _holderCandidate;
+
+                        if (
+                            _supportBagClass in (_nearBags select 0)
+                        ) exitWith
+                        {
+                            _supportBagObject = _holderCandidate;
+                        };
+                    };
+
+                    if (!isNull _supportBagObject) exitWith {};
+                } forEach _holders;
+
+                !isNull _supportBagObject ||
+                {diag_tickTime >= _assembleTimeout} ||
+                {!alive _tubeCarrier}
+            };
+
+            if (!isNull _supportBagObject && {alive _tubeCarrier}) then
+            {
+                _tubeCarrier action ["Assemble", _supportBagObject];
+
+                private _mortarTimeout = diag_tickTime + 10;
+                private _deployedMortar = objNull;
+
+                waitUntil
+                {
+                    sleep 0.25;
+
+                    private _nearMortars = nearestObjects [
+                        getPosATL _tubeCarrier,
+                        ["StaticWeapon"],
+                        8
+                    ];
+
+                    if !(_nearMortars isEqualTo []) then
+                    {
+                        {
+                            private _candidate = _x;
+
+                            if (
+                                alive _candidate &&
+                                {_candidate isKindOf "Mortar_01_base_F"} &&
+                                {isNull _deployedMortar}
+                            ) then
+                            {
+                                _deployedMortar = _candidate;
+                            };
+                        } forEach _nearMortars;
+                    };
+
+                    !isNull _deployedMortar ||
+                    {diag_tickTime >= _mortarTimeout} ||
+                    {!alive _tubeCarrier}
+                };
+
+                if (!isNull _deployedMortar && {alive _deployedMortar}) then
+                {
+                    // Put the tube carrier onto the newly deployed mortar.
+                    if (isNull (gunner _deployedMortar)) then
+                    {
+                        _tubeCarrier assignAsGunner _deployedMortar;
+                        [_tubeCarrier] orderGetIn true;
+                        _tubeCarrier moveInGunner _deployedMortar;
+                    };
+
+                    _group setVariable ["X5_activeMortar", _deployedMortar];
+
+                    if (_debug) then
+                    {
+                        diag_log format [
+                            "[X5 TAI Mortar] DEPLOYED | group=%1 | mortar=%2 | operator=%3 | position=%4",
+                            groupId _group,
+                            typeOf _deployedMortar,
+                            name _tubeCarrier,
+                            getPosATL _deployedMortar
+                        ];
+                    };
+
+                    // Continue below so the newly deployed mortar can
+                    // immediately receive a fire mission.
+                }
+                else
+                {
+                    if (_debug) then
+                    {
+                        diag_log format [
+                            "[X5 TAI Mortar] ASSEMBLE_FAILED | group=%1 | tubeCarrier=%2 | supportCarrier=%3",
+                            groupId _group,
+                            name _tubeCarrier,
+                            name _supportCarrier
+                        ];
+                    };
+                };
+            }
+            else
+            {
+                if (_debug) then
+                {
+                    diag_log format [
+                        "[X5 TAI Mortar] SUPPORT_BAG_NOT_FOUND | group=%1 | carrier=%2 | bag=%3",
+                        groupId _group,
+                        name _supportCarrier,
+                        _supportBagClass
+                    ];
+                };
+            };
+        };
+    };
+};
+
 // Find a mortar/artillery piece actually operated by this group.
 // Static Mk6 mortars and other artillery vehicles are detected from their
 // available artillery magazines rather than relying only on a vehicle classname.
