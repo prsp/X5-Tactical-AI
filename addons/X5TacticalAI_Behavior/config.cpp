@@ -40,6 +40,7 @@ class CfgFunctions
             class shareTargetInfo {};
             class hitReaction {};
             class monitorHitReactions {};
+            class suppressionReaction {};
             class engineerSupport {};
             class advancedCover {};
             class staticWeaponAssembly {};
