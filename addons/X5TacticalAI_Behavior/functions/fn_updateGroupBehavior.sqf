@@ -40,6 +40,10 @@ if (missionNamespace getVariable ["X5_TAI_useHitReactions", true]) then
     [_group] call X5_fnc_monitorHitReactions;
 };
 [_group] call X5_fnc_uavSupport;
+if (missionNamespace getVariable ["X5_TAI_useEngineerSupport", true]) then
+{
+    [_group] call X5_fnc_engineerSupport;
+};
 
 private _knownEnemies = _leader targets [true, _range];
 
