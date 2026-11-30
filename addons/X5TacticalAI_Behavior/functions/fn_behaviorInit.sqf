@@ -78,6 +78,8 @@ missionNamespace setVariable ["X5_TAI_coverCooldown", (missionNamespace getVaria
 missionNamespace setVariable ["X5_TAI_coverSearchRange", (missionNamespace getVariable ["X5_TAI_coverSearchRange", 60]) max 15];
 missionNamespace setVariable ["X5_TAI_buildingSearchRange", (missionNamespace getVariable ["X5_TAI_buildingSearchRange", 60]) max 15];
 missionNamespace setVariable ["X5_TAI_buildingCoverChance", (missionNamespace getVariable ["X5_TAI_buildingCoverChance", 0.75]) max 0 min 1];
+missionNamespace setVariable ["X5_TAI_staticAssemblyCooldown", (missionNamespace getVariable ["X5_TAI_staticAssemblyCooldown", 15]) max 5];
+missionNamespace setVariable ["X5_TAI_staticAssemblyDistance", (missionNamespace getVariable ["X5_TAI_staticAssemblyDistance", 5]) max 2 min 10];
 
 private _role = if (isServer) then {"SERVER"} else {"HEADLESS_CLIENT"};
 
