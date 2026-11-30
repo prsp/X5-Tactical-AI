@@ -68,6 +68,12 @@ missionNamespace setVariable ["X5_TAI_radioRange", (missionNamespace getVariable
 missionNamespace setVariable ["X5_TAI_radioShareCooldown", (missionNamespace getVariable ["X5_TAI_radioShareCooldown", 8]) max 2];
 missionNamespace setVariable ["X5_TAI_useHitReactions", missionNamespace getVariable ["X5_TAI_useHitReactions", true]];
 missionNamespace setVariable ["X5_TAI_hitReactionCooldown", (missionNamespace getVariable ["X5_TAI_hitReactionCooldown", 1.5]) max 0.5];
+missionNamespace setVariable ["X5_TAI_useEngineerSupport", missionNamespace getVariable ["X5_TAI_useEngineerSupport", true]];
+missionNamespace setVariable ["X5_TAI_engineerSearchRange", (missionNamespace getVariable ["X5_TAI_engineerSearchRange", 75]) max 20];
+missionNamespace setVariable ["X5_TAI_engineerDamageThreshold", (missionNamespace getVariable ["X5_TAI_engineerDamageThreshold", 0.15]) max 0.05 min 0.95];
+missionNamespace setVariable ["X5_TAI_engineerRepairDistance", (missionNamespace getVariable ["X5_TAI_engineerRepairDistance", 8]) max 3];
+missionNamespace setVariable ["X5_TAI_engineerRepairTimeout", (missionNamespace getVariable ["X5_TAI_engineerRepairTimeout", 90]) max 30];
+missionNamespace setVariable ["X5_TAI_engineerReturnDistance", (missionNamespace getVariable ["X5_TAI_engineerReturnDistance", 20]) max 5];
 
 private _role = if (isServer) then {"SERVER"} else {"HEADLESS_CLIENT"};
 
