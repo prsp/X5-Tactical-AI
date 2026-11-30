@@ -86,7 +86,8 @@ if (count _state > 0) then
         {_leader distance2D _lastEnemy <= 150}
     ) exitWith
     {
-        _engineer doFollow _leader;
+        _engineer doFollow (leader (group _engineer));
+        _engineer setVariable ["X5_engineerAssignedGroup", nil];
         _vehicle setVariable ["X5_engineerRepairGroup", nil];
         _group setVariable ["X5_engineerRepairState", nil];
 
@@ -128,7 +129,8 @@ if (count _state > 0) then
         {
             if ((diag_tickTime - _startTime) >= 45) then
             {
-                _engineer doFollow _leader;
+                _engineer doFollow (leader (group _engineer));
+                _engineer setVariable ["X5_engineerAssignedGroup", nil];
                 _vehicle setVariable ["X5_engineerRepairGroup", nil];
                 _group setVariable ["X5_engineerRepairState", nil];
 
@@ -157,7 +159,8 @@ if (count _state > 0) then
 
         if (_repairedEnough) then
         {
-            _engineer doFollow _leader;
+            _engineer doFollow (leader (group _engineer));
+            _engineer setVariable ["X5_engineerAssignedGroup", nil];
             _vehicle setVariable ["X5_engineerRepairGroup", nil];
             _group setVariable ["X5_engineerRepairState", nil];
 
@@ -202,14 +205,47 @@ if (count _state > 0) then
 // FIND ENGINEER
 // ---------------------------------------------------------------------
 
-private _engineers = (units _group) select
+private _engineers = [];
+
+// Search the local X5-managed friendly groups for an available engineer.
+// This lets an infantry group request help from a nearby support group
+// instead of requiring the engineer to be in the same squad.
+private _registeredGroups = call X5_fnc_getRegisteredGroups;
+
 {
-    alive _x &&
-    {!isPlayer _x} &&
-    {isNull objectParent _x} &&
-    {_x getUnitTrait "Engineer"} &&
-    {"ToolKit" in (items _x)}
-};
+    private _candidateGroup = _x;
+
+    if (
+        !isNull _candidateGroup &&
+        {_candidateGroup getVariable ["X5_behaviorEnabled", true]} &&
+        {local _candidateGroup} &&
+        {(_leader distance2D (leader _candidateGroup)) <= _searchRange}
+    ) then
+    {
+        private _candidateLeader = leader _candidateGroup;
+
+        if (
+            !isNull _candidateLeader &&
+            {alive _candidateLeader} &&
+            {(side _leader) getFriend (side _candidateLeader) >= 0.6}
+        ) then
+        {
+            private _candidateEngineers = (units _candidateGroup) select
+            {
+                alive _x &&
+                {!isPlayer _x} &&
+                {isNull objectParent _x} &&
+                {_x getUnitTrait "Engineer"} &&
+                {"ToolKit" in (items _x)} &&
+                {isNull (_x getVariable ["X5_engineerAssignedGroup", grpNull])}
+            };
+
+            {
+                _engineers pushBack _x;
+            } forEach _candidateEngineers;
+        };
+    };
+} forEach _registeredGroups;
 
 if (count _engineers == 0) exitWith {false};
 
@@ -241,13 +277,27 @@ _vehicles = _vehicles select
     {alive _x} &&
     {damage _x >= _damageThreshold} &&
     {speed _x < 2} &&
-    {getNumber (configFile >> "CfgVehicles" >> typeOf _x >> "side") == (getNumber (configFile >> "CfgVehicles" >> typeOf _leader >> "side"))} &&
+    {(side _leader) getFriend (side _x) >= 0.6} &&
     {isNull (_x getVariable ["X5_engineerRepairGroup", grpNull])}
 };
 
 if (count _vehicles == 0) exitWith {false};
 
+// Prefer the closest damaged vehicle to the requesting leader.
 private _vehicle = _vehicles select 0;
+
+private _bestVehicleDistance = _leader distance2D _vehicle;
+
+{
+    private _distance = _leader distance2D _x;
+
+    if (_distance < _bestVehicleDistance) then
+    {
+        _vehicle = _x;
+        _bestVehicleDistance = _distance;
+    };
+} forEach _vehicles;
+
 private _engineer = _engineers select 0;
 
 // Prefer the closest engineer to the vehicle.
@@ -268,6 +318,7 @@ private _bestDistance = _engineer distance2D _vehicle;
 // ---------------------------------------------------------------------
 
 _vehicle setVariable ["X5_engineerRepairGroup", _group];
+_engineer setVariable ["X5_engineerAssignedGroup", _group];
 
 _group setVariable [
     "X5_engineerRepairState",
