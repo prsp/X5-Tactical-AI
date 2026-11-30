@@ -62,7 +62,8 @@ if (count _state > 0) then
 
         if (!isNull _engineer && {alive _engineer}) then
         {
-            _engineer doFollow _leader;
+            _engineer doFollow (leader (group _engineer));
+            _engineer setVariable ["X5_engineerAssignedGroup", nil];
         };
 
         _group setVariable ["X5_engineerRepairState", nil];
@@ -180,7 +181,8 @@ if (count _state > 0) then
         {
             if ((diag_tickTime - _startTime) >= _repairTimeout) then
             {
-                _engineer doFollow _leader;
+                _engineer doFollow (leader (group _engineer));
+                _engineer setVariable ["X5_engineerAssignedGroup", nil];
                 _vehicle setVariable ["X5_engineerRepairGroup", nil];
                 _group setVariable ["X5_engineerRepairState", nil];
 
@@ -214,36 +216,31 @@ private _registeredGroups = call X5_fnc_getRegisteredGroups;
 
 {
     private _candidateGroup = _x;
+    private _candidateLeader = if (isNull _candidateGroup) then {objNull} else {leader _candidateGroup};
 
     if (
         !isNull _candidateGroup &&
         {_candidateGroup getVariable ["X5_behaviorEnabled", true]} &&
         {local _candidateGroup} &&
-        {(_leader distance2D (leader _candidateGroup)) <= _searchRange}
+        {!isNull _candidateLeader} &&
+        {alive _candidateLeader} &&
+        {(side _leader) getFriend (side _candidateLeader) >= 0.6}
     ) then
     {
-        private _candidateLeader = leader _candidateGroup;
-
-        if (
-            !isNull _candidateLeader &&
-            {alive _candidateLeader} &&
-            {(side _leader) getFriend (side _candidateLeader) >= 0.6}
-        ) then
+        private _candidateEngineers = (units _candidateGroup) select
         {
-            private _candidateEngineers = (units _candidateGroup) select
-            {
-                alive _x &&
-                {!isPlayer _x} &&
-                {isNull objectParent _x} &&
-                {_x getUnitTrait "Engineer"} &&
-                {"ToolKit" in (items _x)} &&
-                {isNull (_x getVariable ["X5_engineerAssignedGroup", grpNull])}
-            };
-
-            {
-                _engineers pushBack _x;
-            } forEach _candidateEngineers;
+            alive _x &&
+            {!isPlayer _x} &&
+            {isNull objectParent _x} &&
+            {_x getUnitTrait "Engineer"} &&
+            {"ToolKit" in (items _x)} &&
+            {isNull (_x getVariable ["X5_engineerAssignedGroup", grpNull])} &&
+            {(_x distance2D _leader) <= _searchRange}
         };
+
+        {
+            _engineers pushBack _x;
+        } forEach _candidateEngineers;
     };
 } forEach _registeredGroups;
 
