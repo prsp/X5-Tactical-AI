@@ -23,6 +23,7 @@ class CfgFunctions
 
             class behaviorInit { postInit = 1; };
             class behaviorLoop {};
+            class combatScheduler {};
             class updateGroupBehavior {};
             class restoreGroupBehavior {};
             class logisticsInit { postInit = 1; };
