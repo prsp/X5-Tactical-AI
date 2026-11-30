@@ -80,6 +80,11 @@ missionNamespace setVariable ["X5_TAI_buildingSearchRange", (missionNamespace ge
 missionNamespace setVariable ["X5_TAI_buildingCoverChance", (missionNamespace getVariable ["X5_TAI_buildingCoverChance", 0.75]) max 0 min 1];
 missionNamespace setVariable ["X5_TAI_staticAssemblyCooldown", (missionNamespace getVariable ["X5_TAI_staticAssemblyCooldown", 15]) max 5];
 missionNamespace setVariable ["X5_TAI_staticAssemblyDistance", (missionNamespace getVariable ["X5_TAI_staticAssemblyDistance", 5]) max 2 min 10];
+missionNamespace setVariable ["X5_TAI_useTacticalPeek", missionNamespace getVariable ["X5_TAI_useTacticalPeek", true]];
+missionNamespace setVariable ["X5_TAI_tacticalPeekCooldown", (missionNamespace getVariable ["X5_TAI_tacticalPeekCooldown", 10]) max 3];
+missionNamespace setVariable ["X5_TAI_tacticalPeekDistance", (missionNamespace getVariable ["X5_TAI_tacticalPeekDistance", 2.5]) max 1 min 5];
+missionNamespace setVariable ["X5_TAI_tacticalPeekDurationMin", (missionNamespace getVariable ["X5_TAI_tacticalPeekDurationMin", 2]) max 0.5];
+missionNamespace setVariable ["X5_TAI_tacticalPeekDurationMax", (missionNamespace getVariable ["X5_TAI_tacticalPeekDurationMax", 4]) max 1];
 
 private _role = if (isServer) then {"SERVER"} else {"HEADLESS_CLIENT"};
 
