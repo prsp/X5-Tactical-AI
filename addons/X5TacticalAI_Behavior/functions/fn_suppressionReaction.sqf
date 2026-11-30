@@ -101,40 +101,70 @@ if (_canChangePosture) then
 
 if (_duration > 0) then
 {
-    _unit setVariable ["X5_suppressionPostureActive", true];
+    private _postureUntil = _now + _duration;
+    private _postureActive = _unit getVariable ["X5_suppressionPostureActive", false];
 
-    private _previousPos = unitPos _unit;
-    _unit setUnitPos _posture;
-
-    [_unit, _previousPos, _now + _duration] spawn
+    if (_postureActive) then
     {
-        params ["_unit", "_previousPos", "_endTime"];
+        _unit setVariable [
+            "X5_suppressionPostureUntil",
+            (_unit getVariable ["X5_suppressionPostureUntil", _now]) max _postureUntil
+        ];
+    }
+    else
+    {
+        _unit setVariable ["X5_suppressionPostureActive", true];
+        _unit setVariable ["X5_suppressionPostureUntil", _postureUntil];
 
-        waitUntil
+        private _previousPos = unitPos _unit;
+        _unit setVariable ["X5_suppressionPreviousPos", _previousPos];
+        _unit setUnitPos _posture;
+
+        [_unit] spawn
         {
-            sleep 0.1;
+            params ["_unit"];
 
-            !alive _unit ||
-            {diag_tickTime >= _endTime} ||
+            waitUntil
             {
-                _unit getVariable ["X5_combatMovementActive", false] ||
-                _unit getVariable ["X5_advancedCoverMoving", false] ||
-                _unit getVariable ["X5_hitReactionCoverActive", false]
-            }
-        };
+                sleep 0.1;
 
-        if (alive _unit) then
-        {
-            private _stillSuppressed =
-                (_unit getVariable ["X5_suppressionLevel", 0]) >= 0.65;
-
-            if (!_stillSuppressed) then
-            {
-                _unit setUnitPos _previousPos;
+                !alive _unit ||
+                {
+                    diag_tickTime >= (
+                        _unit getVariable [
+                            "X5_suppressionPostureUntil",
+                            diag_tickTime
+                        ]
+                    )
+                } ||
+                {
+                    _unit getVariable ["X5_combatMovementActive", false] ||
+                    _unit getVariable ["X5_advancedCoverMoving", false] ||
+                    _unit getVariable ["X5_hitReactionCoverActive", false]
+                }
             };
-        };
 
-        _unit setVariable ["X5_suppressionPostureActive", false];
+            if (alive _unit) then
+            {
+                private _movingToCover =
+                    _unit getVariable ["X5_combatMovementActive", false] ||
+                    _unit getVariable ["X5_advancedCoverMoving", false] ||
+                    _unit getVariable ["X5_hitReactionCoverActive", false];
+
+                if (!_movingToCover) then
+                {
+                    _unit setUnitPos (
+                        _unit getVariable [
+                            "X5_suppressionPreviousPos",
+                            "AUTO"
+                        ]
+                    );
+                };
+            };
+
+            _unit setVariable ["X5_suppressionPostureActive", false];
+            _unit setVariable ["X5_suppressionPostureUntil", -1];
+        };
     };
 };
 
