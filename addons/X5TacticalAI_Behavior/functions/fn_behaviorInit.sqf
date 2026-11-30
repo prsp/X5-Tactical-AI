@@ -28,7 +28,7 @@ if (!isServer && {hasInterface}) exitWith {};
 if (missionNamespace getVariable ["X5_TAI_behaviorInitialized", false]) exitWith {};
 
 missionNamespace setVariable ["X5_TAI_behaviorInitialized", true];
-missionNamespace setVariable ["X5_TAI_behaviorVersion", "0.2.0"];
+missionNamespace setVariable ["X5_TAI_behaviorVersion", "0.3.0"];
 
 private _interval = missionNamespace getVariable ["X5_TAI_behaviorInterval", 1];
 private _range = missionNamespace getVariable ["X5_TAI_behaviorDetectionRange", 500];
@@ -36,6 +36,10 @@ private _lostTimeout = missionNamespace getVariable ["X5_TAI_behaviorLostTimeout
 private _combatMode = missionNamespace getVariable ["X5_TAI_behaviorCombatMode", "YELLOW"];
 
 missionNamespace setVariable ["X5_TAI_behaviorInterval", _interval max 0.25];
+missionNamespace setVariable ["X5_TAI_schedulerInterval", (missionNamespace getVariable ["X5_TAI_schedulerInterval", 0.1]) max 0.05];
+missionNamespace setVariable ["X5_TAI_schedulerActiveInterval", (missionNamespace getVariable ["X5_TAI_schedulerActiveInterval", 0.5]) max 0.1];
+missionNamespace setVariable ["X5_TAI_schedulerIdleInterval", (missionNamespace getVariable ["X5_TAI_schedulerIdleInterval", 2]) max 0.25];
+missionNamespace setVariable ["X5_TAI_schedulerBudget", (missionNamespace getVariable ["X5_TAI_schedulerBudget", 2]) max 1 min 8];
 missionNamespace setVariable ["X5_TAI_behaviorDetectionRange", _range max 50];
 missionNamespace setVariable ["X5_TAI_behaviorLostTimeout", _lostTimeout max 1];
 missionNamespace setVariable ["X5_TAI_behaviorCombatMode", _combatMode];
@@ -121,7 +125,7 @@ if (missionNamespace getVariable ["X5_TAI_debug", true]) then
         missionNamespace getVariable ["X5_TAI_behaviorInitialized", false]
     } do
     {
-        call X5_fnc_behaviorLoop;
-        sleep (missionNamespace getVariable ["X5_TAI_behaviorInterval", 1]);
+        call X5_fnc_combatScheduler;
+        sleep (missionNamespace getVariable ["X5_TAI_schedulerInterval", 0.1]);
     };
 };
