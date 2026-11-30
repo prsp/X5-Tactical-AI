@@ -45,7 +45,7 @@ if (missionNamespace getVariable ["X5_TAI_debug", true]) then
         _role
     ];
     diag_log format [
-        "[X5 TAI Logistics] Search range: %1m | Interval: %2s | Ammo threshold: %3",
+        "[X5 TAI Logistics] Search range: %1m | Interval: %2s | Ammo threshold: %3 | Rearm cooldown: %4",
         missionNamespace getVariable ["X5_TAI_logisticsSearchRange", 40],
         missionNamespace getVariable ["X5_TAI_logisticsInterval", 2],
         missionNamespace getVariable ["X5_TAI_logisticsAmmoThreshold", 1],
