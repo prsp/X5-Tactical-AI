@@ -91,6 +91,10 @@ if (!isNull _bestTarget) then
     if (missionNamespace getVariable ["X5_TAI_useAdvancedCover", true]) then
     {
         [_group, _bestTarget] call X5_fnc_advancedCover;
+    if (missionNamespace getVariable ["X5_TAI_useTacticalPeek", true]) then
+    {
+        [_group, _bestTarget] call X5_fnc_tacticalPeek;
+    };
     };
     [_group, _bestTarget] call X5_fnc_tacticalItems;
 
