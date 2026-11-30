@@ -29,27 +29,39 @@ if !(_group getVariable ["X5_behaviorEnabled", true]) exitWith {false};
         _unit addEventHandler [
             "HitPart",
             {
-                params [
-                    "_unit",
-                    "_shooter",
-                    "_bullet",
-                    "_position",
-                    "_velocity",
-                    "_selection",
-                    "_ammo",
-                    "_direction",
-                    "_radius",
-                    "_surfaceType",
-                    "_isDirectHit"
-                ];
+                /*
+                    HitPart (Entity) returns an ARRAY OF ARRAYS.
+                    Each inner array represents one hit component.
 
-                [
-                    _unit,
-                    _shooter,
-                    _bullet,
-                    _selection,
-                    _ammo
-                ] call X5_fnc_hitReaction;
+                    The previous implementation treated the outer _this array
+                    as if it were the unit object, which caused:
+                    "Type Array, expected Object"
+                    in fn_hitReaction.sqf.
+                */
+                {
+                    _x params [
+                        "_unit",
+                        "_shooter",
+                        "_bullet",
+                        "_position",
+                        "_velocity",
+                        "_selection",
+                        "_ammo",
+                        "_direction",
+                        "_radius",
+                        "_surfaceType",
+                        "_isDirectHit",
+                        "_instigator"
+                    ];
+
+                    [
+                        _unit,
+                        _shooter,
+                        _bullet,
+                        _selection,
+                        _ammo
+                    ] call X5_fnc_hitReaction;
+                } forEach _this;
             }
         ];
     };
