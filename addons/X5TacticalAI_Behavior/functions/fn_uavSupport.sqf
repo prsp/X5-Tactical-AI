@@ -21,6 +21,22 @@ if !(_group getVariable ["X5_behaviorEnabled", true]) exitWith {false};
 private _leader = leader _group;
 if (isNull _leader || {!alive _leader}) exitWith {false};
 
+// UAV backpacks that can be assembled directly by an AI operator.
+// AR-2 Darter is the primary X5 recon UAV.
+private _uavBackpacks = [
+    "B_UAV_01_backpack_F",
+    "O_UAV_01_backpack_F",
+    "I_UAV_01_backpack_F",
+    "I_E_UAV_01_backpack_F",
+    "C_IDAP_UAV_01_backpack_F",
+    "B_UAV_06_backpack_F",
+    "O_UAV_06_backpack_F",
+    "I_UAV_06_backpack_F",
+    "I_E_UAV_06_backpack_F",
+    "C_IDAP_UAV_06_backpack_F"
+];
+
+
 private _enabled = missionNamespace getVariable ["X5_TAI_useUAV", true];
 if (!_enabled) exitWith {false};
 
@@ -118,15 +134,155 @@ else
 {
     if ((_now - _lastUse) < _cooldown) exitWith {false};
 
-    // Search only for UAVs already placed in the mission.
-    private _searchRadius = missionNamespace getVariable ["X5_TAI_uavSearchRadius", 500];
-    private _uavs = nearestObjects [
-        getPosATL _leader,
-        ["Air", "LandVehicle"],
-        _searchRadius
-    ];
+    // ------------------------------------------------------------
+    // BACKPACK DEPLOYMENT
+    // If a group member is carrying a UAV backpack, use the
+    // native Assemble action. Arma creates the UAV and its AI
+    // crew from the backpack.
+    // ------------------------------------------------------------
 
-    private _candidates = [];
+    private _operator = objNull;
+    private _operatorBackpack = "";
+
+    {
+        private _unit = _x;
+
+        if (
+            alive _unit &&
+            {local _unit} &&
+            {vehicle _unit == _unit} &&
+            {!isPlayer _unit} &&
+            {(backpack _unit) in _uavBackpacks}
+        ) exitWith
+        {
+            _operator = _unit;
+            _operatorBackpack = backpack _unit;
+        };
+    } forEach (units _group);
+
+    if (!isNull _operator) then
+    {
+        // Avoid trying to assemble while the operator is moving.
+        if ((speed _operator) > 1.5) then
+        {
+            _operator doStop _operator;
+            waitUntil
+            {
+                sleep 0.25;
+                !alive _operator || {(speed _operator) <= 1.5}
+            };
+        };
+
+        if (alive _operator && {backpack _operator == _operatorBackpack}) then
+        {
+            private _existingUAVs = +allUnitsUAV;
+
+            if (missionNamespace getVariable ["X5_TAI_debug", true]) then
+            {
+                diag_log format [
+                    "[X5 TAI UAV] ASSEMBLE | group=%1 | operator=%2 | backpack=%3",
+                    groupId _group,
+                    name _operator,
+                    _operatorBackpack
+                ];
+            };
+
+            // Native Arma 3 UAV backpack assembly.
+            _operator action ["Assemble"];
+
+            private _assembleTimeout = diag_tickTime + 12;
+            private _newUAV = objNull;
+
+            waitUntil
+            {
+                sleep 0.25;
+
+                private _newCandidates = allUnitsUAV select {
+                    !(_x in _existingUAVs) &&
+                    {alive _x} &&
+                    {_operator distance2D _x < 35}
+                };
+
+                if !(_newCandidates isEqualTo []) then
+                {
+                    _newUAV = _newCandidates select 0;
+                };
+
+                !isNull _newUAV || {diag_tickTime >= _assembleTimeout} || {!alive _operator}
+            };
+
+            if (!isNull _newUAV && {alive _newUAV} && {unitIsUAV _newUAV}) then
+            {
+                // Native assembly creates the UAV/AI crew. Enable autonomous mode
+                // so the X5 controller can send it reconnaissance movement orders.
+                _newUAV setAutonomous true;
+
+                private _altitude = missionNamespace getVariable ["X5_TAI_uavAltitude", 120];
+                private _scanDistance = missionNamespace getVariable ["X5_TAI_uavScanDistance", 350];
+                private _scanDirection = getDir _leader;
+                private _scanPos = _leader getPos [_scanDistance, _scanDirection];
+
+                _newUAV flyInHeight _altitude;
+                _newUAV move _scanPos;
+
+                _group setVariable ["X5_activeUAV", _newUAV];
+                _group setVariable ["X5_lastUAVUseTime", _now];
+                _group setVariable ["X5_uavLastScanTime", _now];
+                _group setVariable ["X5_uavLastContact", objNull];
+                _group setVariable ["X5_uavLastContactTime", -1];
+                _group setVariable ["X5_uavOperator", _operator];
+
+                if (missionNamespace getVariable ["X5_TAI_debug", true]) then
+                {
+                    diag_log format [
+                        "[X5 TAI UAV] DEPLOYED_FROM_BACKPACK | group=%1 | operator=%2 | UAV=%3 | distance=%4m | scan=%5m | altitude=%6m",
+                        groupId _group,
+                        name _operator,
+                        typeOf _newUAV,
+                        round (_leader distance2D _newUAV),
+                        _scanDistance,
+                        _altitude
+                    ];
+                };
+
+                true
+            }
+            else
+            {
+                if (missionNamespace getVariable ["X5_TAI_debug", true]) then
+                {
+                    diag_log format [
+                        "[X5 TAI UAV] ASSEMBLE_FAILED | group=%1 | operator=%2 | backpack=%3 | remaining=%4",
+                        groupId _group,
+                        name _operator,
+                        _operatorBackpack,
+                        backpack _operator
+                    ];
+                };
+
+                false
+            };
+        }
+        else
+        {
+            false
+        };
+    }
+    else
+    {
+        // ------------------------------------------------------------
+        // PRE-DEPLOYED UAV
+        // Search only for UAVs already placed in the mission.
+        // ------------------------------------------------------------
+
+        private _searchRadius = missionNamespace getVariable ["X5_TAI_uavSearchRadius", 500);
+        private _uavs = nearestObjects [
+            getPosATL _leader,
+            ["Air", "LandVehicle"],
+            _searchRadius
+        ];
+
+        private _candidates = [];
 
     {
         private _uav = _x;
@@ -211,5 +367,6 @@ else
         ];
     };
 
-    true
+        true
+    };
 };
