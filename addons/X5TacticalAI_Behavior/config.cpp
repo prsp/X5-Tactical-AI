@@ -36,6 +36,7 @@ class CfgFunctions
             class mortarSupport {};
             class vehicleSupport {};
             class uavSupport {};
+            class shareTargetInfo {};
         };
     };
 };
