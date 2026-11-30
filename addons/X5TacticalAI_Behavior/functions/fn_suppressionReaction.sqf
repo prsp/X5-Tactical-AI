@@ -180,6 +180,8 @@ if !(_unit getVariable ["X5_suppressionDecayMonitor", false]) then
     {
         params ["_unit"];
 
+        scopeName "X5_SUPPRESSION_DECAY_MONITOR";
+
         while
         {
             alive _unit &&
@@ -204,13 +206,30 @@ if !(_unit getVariable ["X5_suppressionDecayMonitor", false]) then
                 _unit setVariable ["X5_suppressionDecayUntil", -1];
             };
 
-            if (
-                !alive _unit ||
+            private _stopMonitor =
+                isNull _unit ||
+                {!alive _unit} ||
                 {!local _unit} ||
-                {diag_tickTime > (_unit getVariable ["X5_suppressionDecayUntil", -1] + 10)}
-            ) then
+                {
+                    diag_tickTime > (
+                        _unit getVariable [
+                            "X5_suppressionDecayUntil",
+                            -1
+                        ] + 10
+                    )
+                };
+
+            if (_stopMonitor) then
             {
-                _unit setVariable ["X5_suppressionDecayMonitor", false];
+                if (!isNull _unit) then
+                {
+                    _unit setVariable [
+                        "X5_suppressionDecayMonitor",
+                        false
+                    ];
+                };
+
+                breakOut "X5_SUPPRESSION_DECAY_MONITOR";
             };
         };
     };
