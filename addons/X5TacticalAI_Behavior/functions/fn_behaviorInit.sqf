@@ -86,6 +86,9 @@ missionNamespace setVariable ["X5_TAI_buildingSearchRange", (missionNamespace ge
 missionNamespace setVariable ["X5_TAI_buildingCoverChance", (missionNamespace getVariable ["X5_TAI_buildingCoverChance", 0.75]) max 0 min 1];
 missionNamespace setVariable ["X5_TAI_staticAssemblyCooldown", (missionNamespace getVariable ["X5_TAI_staticAssemblyCooldown", 15]) max 5];
 missionNamespace setVariable ["X5_TAI_staticAssemblyDistance", (missionNamespace getVariable ["X5_TAI_staticAssemblyDistance", 5]) max 2 min 10];
+missionNamespace setVariable ["X5_TAI_useStaticWeaponCrew", missionNamespace getVariable ["X5_TAI_useStaticWeaponCrew", true]];
+missionNamespace setVariable ["X5_TAI_staticCrewCooldown", (missionNamespace getVariable ["X5_TAI_staticCrewCooldown", 5]) max 2];
+missionNamespace setVariable ["X5_TAI_staticCrewSearchRange", (missionNamespace getVariable ["X5_TAI_staticCrewSearchRange", 25]) max 5 min 60];
 missionNamespace setVariable ["X5_TAI_useTacticalPeek", missionNamespace getVariable ["X5_TAI_useTacticalPeek", true]];
 missionNamespace setVariable ["X5_TAI_tacticalPeekCooldown", (missionNamespace getVariable ["X5_TAI_tacticalPeekCooldown", 10]) max 3];
 missionNamespace setVariable ["X5_TAI_tacticalPeekDistance", (missionNamespace getVariable ["X5_TAI_tacticalPeekDistance", 2.5]) max 1 min 5];
