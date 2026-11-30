@@ -32,7 +32,6 @@ private _searchRange = missionNamespace getVariable ["X5_TAI_engineerSearchRange
 private _damageThreshold = missionNamespace getVariable ["X5_TAI_engineerDamageThreshold", 0.15];
 private _repairDistance = missionNamespace getVariable ["X5_TAI_engineerRepairDistance", 8];
 private _repairTimeout = missionNamespace getVariable ["X5_TAI_engineerRepairTimeout", 90];
-private _returnDistance = missionNamespace getVariable ["X5_TAI_engineerReturnDistance", 20];
 private _debug = missionNamespace getVariable ["X5_TAI_debug", true];
 
 private _state = _group getVariable ["X5_engineerRepairState", []];
@@ -208,7 +207,7 @@ private _engineers = (units _group) select
     alive _x &&
     {!isPlayer _x} &&
     {isNull objectParent _x} &&
-    {getUnitTrait _x == ["Engineer", true]} &&
+    {_x getUnitTrait "Engineer"} &&
     {"ToolKit" in (items _x)}
 };
 
