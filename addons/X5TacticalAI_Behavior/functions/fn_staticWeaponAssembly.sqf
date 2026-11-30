@@ -129,7 +129,7 @@ private _bestDistance = 1e10;
         private _secondaryBag = _secondaryData select 1;
 
         if (
-            {_secondaryUnit != _primaryUnit} &&
+            _secondaryUnit != _primaryUnit &&
             {_secondaryBag in _baseClasses}
         ) then
         {
