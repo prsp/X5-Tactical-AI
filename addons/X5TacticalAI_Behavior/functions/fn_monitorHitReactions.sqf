@@ -24,6 +24,7 @@ if !(_group getVariable ["X5_behaviorEnabled", true]) exitWith {false};
     ) then
     {
         _unit setVariable ["X5_hitReactionEHInstalled", true];
+        _unit setVariable ["X5_lastHitDamage", damage _unit];
 
         _unit addEventHandler [
             "HitPart",
