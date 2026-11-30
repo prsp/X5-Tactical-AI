@@ -74,6 +74,17 @@ private _suppression = if (_severity == "SEVERE") then {
 
 _unit setSuppression _suppression;
 
+if (missionNamespace getVariable ["X5_TAI_useSuppression", true]) then
+{
+    [
+        _unit,
+        _shooter,
+        0,
+        _ammo,
+        "HIT"
+    ] call X5_fnc_suppressionReaction;
+};
+
 // ------------------------------------------------------------
 // STATIC WEAPON / VEHICLE CREW RESPONSE
 // A badly hit crewman should not remain locked into a weapon.
