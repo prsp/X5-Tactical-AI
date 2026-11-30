@@ -87,6 +87,10 @@ if (!isNull _bestTarget) then
     [_group, _bestTarget] call X5_fnc_vehicleSupport;
     [_group, _bestTarget] call X5_fnc_mortarSupport;
     [_group, _bestTarget] call X5_fnc_combatMovement;
+    if (missionNamespace getVariable ["X5_TAI_useAdvancedCover", true]) then
+    {
+        [_group, _bestTarget] call X5_fnc_advancedCover;
+    };
     [_group, _bestTarget] call X5_fnc_tacticalItems;
 
     if !(_group getVariable ["X5_behaviorOverrideActive", false]) then
